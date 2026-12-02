@@ -345,83 +345,72 @@
       color: #38bdf8;
     }
 
-    .summary-matrix-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 10px;
-    }
-
-    .summary-box {
-      background: #111827;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px 12px;
+    /* Matrix Vertikal (1 baris per item tersusun ke bawah, isi menyamping memanjang) */
+    .summary-vertical-matrix {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      overflow-x: auto;
     }
 
-    .summary-box.clickable {
+    .summary-row-item {
+      display: grid;
+      grid-template-columns: 56px minmax(140px, 1.4fr) minmax(120px, 1fr) minmax(150px, 1.3fr);
+      align-items: center;
+      gap: 12px;
+      min-width: 520px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .summary-row-item.clickable {
       cursor: pointer;
     }
 
-    .summary-box.clickable:hover {
-      transform: translateY(-2px);
+    .summary-row-item.clickable:hover {
       border-color: #38bdf8;
-      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.18);
+      background: #162033;
     }
 
-    .summary-box-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .summary-rank {
-      font-size: 10px;
+    .summary-row-rank {
+      font-size: 11px;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
+      padding: 3px 7px;
+      border-radius: 5px;
       background: rgba(56, 189, 248, 0.15);
       color: #38bdf8;
+      text-align: center;
     }
 
-    .summary-rack-name {
+    .summary-row-name {
       font-size: 13px;
       font-weight: 800;
       color: #f8fafc;
-      word-break: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .summary-metric-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 11px;
-      gap: 8px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-      padding-top: 5px;
-    }
-
-    .summary-metric-label {
-      color: #94a3b8;
-      font-weight: 600;
-    }
-
-    .summary-metric-val {
-      color: #facc15;
+    .summary-row-qty {
+      font-size: 12px;
       font-weight: 700;
+      color: #34d399;
       text-align: right;
+      white-space: nowrap;
     }
 
-    .summary-metric-val.qty {
-      color: #34d399;
+    .summary-row-amount {
+      font-size: 12px;
+      font-weight: 700;
+      color: #facc15;
+      text-align: right;
+      white-space: nowrap;
     }
 
     .summary-empty {
-      grid-column: 1 / -1;
       text-align: center;
       padding: 18px;
       font-size: 12px;
@@ -754,7 +743,7 @@
             <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearRankLimit('topQtyLimit')">Semua</button>
           </div>
         </div>
-        <div id="salesByRakQtyGrid" class="summary-matrix-grid"></div>
+        <div id="salesByRakQtyGrid" class="summary-vertical-matrix"></div>
       </section>
 
       <!-- 2. Sales By Rak by AMOUNT -->
@@ -767,27 +756,38 @@
             <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearRankLimit('topAmountLimit')">Semua</button>
           </div>
         </div>
-        <div id="salesByRakAmountGrid" class="summary-matrix-grid"></div>
+        <div id="salesByRakAmountGrid" class="summary-vertical-matrix"></div>
       </section>
 
-      <!-- 3. Sales By GONDOLA / WALL (4 Huruf Awal AG / AW, Ranking by SALES AMOUNT) -->
+      <!-- 3. Sales By GONDOLA / WALL -->
       <section class="summary-report-card">
         <div class="summary-report-header">
-          <h3 class="summary-report-title">3. SALES BY GONDOLA / WALL (4 HURUF AWAL AG / AW)</h3>
+          <h3 class="summary-report-title">3. SALES BY GONDOLA / WALL</h3>
           <div class="summary-controls-inline">
-            <label for="gondolaWallSelect">Tipe:</label>
+            <label for="gondolaWallSelect">Pilihan:</label>
             <select id="gondolaWallSelect" onchange="renderSummaryReports()">
-              <option value="GONDOLA">GONDOLA (Awalan AG - 4 Huruf)</option>
-              <option value="WALL">WALL (Awalan AW - 4 Huruf)</option>
+              <option value="GONDOLA_1">GONDOLA 1 (Awalan AG - 4 Huruf)</option>
+              <option value="WALL_1">WALL 1 (Awalan AW - 4 Huruf)</option>
+              <option value="GONDOLA_2">GONDOLA 2 (Awalan BG - 4 Huruf)</option>
+              <option value="WALL_2">WALL 2 (Awalan BW - 4 Huruf)</option>
+              <option value="WALL_CASHIER">WALL CASHIER (Awalan WC)</option>
+              <option value="WATER_FALL">WATER FALL (Awalan WT)</option>
+              <option value="OFFERBIN">OFFERBIN (Awalan OB)</option>
+              <option value="CASHIER">CASHIER (Awalan C)</option>
+              <option value="FLOOR_DISPLAY">FLOOR DISPLAY (Mengandung FD)</option>
             </select>
+
+            <label for="topGondolaWallLimit">Tampilkan Rank 1 s/d:</label>
+            <input type="number" id="topGondolaWallLimit" min="1" step="1" value="20" placeholder="Semua" oninput="renderSummaryReports()">
+            <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearRankLimit('topGondolaWallLimit')">Semua</button>
           </div>
         </div>
-        <div id="salesByGondolaWallGrid" class="summary-matrix-grid"></div>
+        <div id="salesByGondolaWallGrid" class="summary-vertical-matrix"></div>
       </section>
     </div>
   </div>
 
-  <div class="legend-section">
+  <div id="legendSection" class="legend-section">
     <div>
       <div class="legend-title">Rekap Berdasarkan Status Kepadatan</div>
       <div class="legend-grid">
@@ -888,16 +888,19 @@
 
       const floorMap = document.getElementById('floorMap');
       const summaryContainer = document.getElementById('summaryContainer');
+      const legendSection = document.getElementById('legendSection');
       const loader = document.getElementById('loader');
 
       if (mode === 'SUMMARY') {
         floorMap.style.display = 'none';
         loader.style.display = 'none';
         summaryContainer.style.display = 'flex';
+        if (legendSection) legendSection.style.display = 'none';
         renderSummaryReports();
         document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Report Sales By Rak & Gondola/Wall)';
       } else {
         summaryContainer.style.display = 'none';
+        if (legendSection) legendSection.style.display = 'flex';
         floorMap.style.display = 'grid';
         applyFilter();
       }
@@ -1045,26 +1048,43 @@
 
       grid.innerHTML = '';
       sliced.forEach((entry, idx) => {
-        const box = document.createElement('div');
-        box.className = 'summary-box clickable';
-        box.onclick = () => openModal(entry.rawItem, 'SALES');
+        const rowEl = document.createElement('div');
+        rowEl.className = 'summary-row-item clickable';
+        rowEl.onclick = () => openModal(entry.rawItem, 'SALES');
 
-        box.innerHTML = `
-          <div class="summary-box-top">
-            <span class="summary-rack-name">${entry.id}</span>
-            <span class="summary-rank">#${idx + 1}</span>
-          </div>
-          <div class="summary-metric-row">
-            <span class="summary-metric-label">SALES QTY</span>
-            <span class="summary-metric-val qty">${Number(entry.salesQty).toLocaleString('id-ID')} Pcs</span>
-          </div>
-          <div class="summary-metric-row">
-            <span class="summary-metric-label">SALES AMOUNT</span>
-            <span class="summary-metric-val">${formatRupiah(entry.salesAmount)}</span>
-          </div>
+        rowEl.innerHTML = `
+          <span class="summary-row-rank">#${idx + 1}</span>
+          <span class="summary-row-name">${entry.id}</span>
+          <span class="summary-row-qty">${Number(entry.salesQty).toLocaleString('id-ID')} Pcs</span>
+          <span class="summary-row-amount">${formatRupiah(entry.salesAmount)}</span>
         `;
-        grid.appendChild(box);
+        grid.appendChild(rowEl);
       });
+    }
+
+    function extractGondolaWallKey(upperId, mode) {
+      switch (mode) {
+        case 'GONDOLA_1':
+          return upperId.startsWith('AG') ? upperId.slice(0, 4) : null;
+        case 'WALL_1':
+          return upperId.startsWith('AW') ? upperId.slice(0, 4) : null;
+        case 'GONDOLA_2':
+          return upperId.startsWith('BG') ? upperId.slice(0, 4) : null;
+        case 'WALL_2':
+          return upperId.startsWith('BW') ? upperId.slice(0, 4) : null;
+        case 'WALL_CASHIER':
+          return upperId.startsWith('WC') ? upperId : null;
+        case 'WATER_FALL':
+          return upperId.startsWith('WT') ? upperId : null;
+        case 'OFFERBIN':
+          return upperId.startsWith('OB') ? upperId : null;
+        case 'CASHIER':
+          return upperId.startsWith('C') ? upperId : null;
+        case 'FLOOR_DISPLAY':
+          return upperId.includes('FD') ? upperId : null;
+        default:
+          return null;
+      }
     }
 
     function renderGondolaWallGrid() {
@@ -1072,64 +1092,77 @@
       const modeSelect = document.getElementById('gondolaWallSelect');
       if (!grid || !modeSelect) return;
 
-      const mode = modeSelect.value; // 'GONDOLA' -> awalan AG, 'WALL' -> awalan AW
-      const targetPrefix = mode === 'WALL' ? 'AW' : 'AG';
+      const mode = modeSelect.value;
+      const modeLabel = modeSelect.options[modeSelect.selectedIndex]
+        ? modeSelect.options[modeSelect.selectedIndex].text
+        : mode;
       const keyword = document.getElementById('searchInput').value.trim().toUpperCase();
+      const limitRaw = parseInt(document.getElementById('topGondolaWallLimit').value, 10);
+      const limitVal = isNaN(limitRaw) ? 0 : limitRaw;
 
       const groupsMap = {};
 
       allItems.forEach(item => {
         if (item.tipe && item.tipe !== 'RACK') return;
         const upperId = String(item.id || '').trim().toUpperCase();
-        if (!upperId.startsWith(targetPrefix)) return;
+        const groupKey = extractGondolaWallKey(upperId, mode);
+        if (!groupKey) return;
 
-        const code4 = upperId.slice(0, 4);
-        if (keyword && !upperId.includes(keyword) && !code4.includes(keyword)) return;
+        if (keyword && !upperId.includes(keyword) && !groupKey.includes(keyword)) return;
 
         const { salesQty, salesAmount } = getRackSalesMetrics(item);
-        if (!groupsMap[code4]) {
-          groupsMap[code4] = {
-            code4: code4,
+        if (!groupsMap[groupKey]) {
+          groupsMap[groupKey] = {
+            key: groupKey,
             rackCount: 0,
             salesQty: 0,
-            salesAmount: 0
+            salesAmount: 0,
+            singleItem: null
           };
         }
-        groupsMap[code4].rackCount += 1;
-        groupsMap[code4].salesQty += salesQty;
-        groupsMap[code4].salesAmount += salesAmount;
+        groupsMap[groupKey].rackCount += 1;
+        groupsMap[groupKey].salesQty += salesQty;
+        groupsMap[groupKey].salesAmount += salesAmount;
+        if (groupsMap[groupKey].rackCount === 1) {
+          groupsMap[groupKey].singleItem = item;
+        } else {
+          groupsMap[groupKey].singleItem = null;
+        }
       });
 
       const rankedGroups = Object.values(groupsMap).sort((a, b) => {
         const diff = b.salesAmount - a.salesAmount;
         if (diff !== 0) return diff;
-        return a.code4.localeCompare(b.code4);
+        return a.key.localeCompare(b.key);
       });
 
-      if (rankedGroups.length === 0) {
-        grid.innerHTML = `<div class="summary-empty">Tidak ada rak dengan awalan "${targetPrefix}" ditemukan.</div>`;
+      const sliced = (limitVal > 0) ? rankedGroups.slice(0, limitVal) : rankedGroups;
+
+      if (sliced.length === 0) {
+        grid.innerHTML = `<div class="summary-empty">Tidak ada data rak untuk pilihan "${modeLabel}".</div>`;
         return;
       }
 
       grid.innerHTML = '';
-      rankedGroups.forEach((grp, idx) => {
-        const box = document.createElement('div');
-        box.className = 'summary-box';
-        box.innerHTML = `
-          <div class="summary-box-top">
-            <span class="summary-rack-name">${grp.code4} <span style="font-size:10px; color:#94a3b8; font-weight:600;">(${grp.rackCount} rak)</span></span>
-            <span class="summary-rank">#${idx + 1}</span>
-          </div>
-          <div class="summary-metric-row">
-            <span class="summary-metric-label">SALES QTY</span>
-            <span class="summary-metric-val qty">${Number(grp.salesQty).toLocaleString('id-ID')} Pcs</span>
-          </div>
-          <div class="summary-metric-row">
-            <span class="summary-metric-label">SALES AMOUNT</span>
-            <span class="summary-metric-val">${formatRupiah(grp.salesAmount)}</span>
-          </div>
+      sliced.forEach((grp, idx) => {
+        const rowEl = document.createElement('div');
+        const isSingleRack = Boolean(grp.singleItem);
+        rowEl.className = isSingleRack ? 'summary-row-item clickable' : 'summary-row-item';
+        if (isSingleRack) {
+          rowEl.onclick = () => openModal(grp.singleItem, 'SALES');
+        }
+
+        const subBadge = grp.rackCount > 1
+          ? ` <span style="font-size:11px; color:#94a3b8; font-weight:600;">(${grp.rackCount} rak)</span>`
+          : '';
+
+        rowEl.innerHTML = `
+          <span class="summary-row-rank">#${idx + 1}</span>
+          <span class="summary-row-name">${grp.key}${subBadge}</span>
+          <span class="summary-row-qty">${Number(grp.salesQty).toLocaleString('id-ID')} Pcs</span>
+          <span class="summary-row-amount">${formatRupiah(grp.salesAmount)}</span>
         `;
-        grid.appendChild(box);
+        grid.appendChild(rowEl);
       });
     }
 
