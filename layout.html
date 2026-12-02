@@ -207,7 +207,7 @@
       color: #ffffff;
     }
 
-    input[type="text"], select {
+    input[type="text"], input[type="number"], select {
       background: #0f172a;
       border: 1px solid #334155;
       color: #f8fafc;
@@ -224,7 +224,7 @@
       color: #38bdf8;
     }
 
-    input[type="text"]:focus, select:focus {
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
       border-color: #38bdf8;
     }
 
@@ -288,20 +288,144 @@
       position: relative;
     }
 
-    .summary-placeholder {
+    /* Summary Report Styling */
+    .summary-container {
       display: none;
-      padding: 42px 24px;
-      text-align: center;
-      color: #94a3b8;
-      background: #0f172a;
-      border: 1px dashed #334155;
-      border-radius: 10px;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .summary-placeholder h3 {
-      margin: 0 0 8px;
+    .summary-report-card {
+      background: #0f172a;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .summary-report-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .summary-report-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
       color: #38bdf8;
-      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+
+    .summary-controls-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .summary-controls-inline input[type="number"] {
+      width: 78px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #facc15;
+    }
+
+    .summary-controls-inline select {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .summary-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .summary-box {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .summary-box.clickable {
+      cursor: pointer;
+    }
+
+    .summary-box.clickable:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.18);
+    }
+
+    .summary-box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-rank {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+    }
+
+    .summary-rack-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .summary-metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+      gap: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      padding-top: 5px;
+    }
+
+    .summary-metric-label {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .summary-metric-val {
+      color: #facc15;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .summary-metric-val.qty {
+      color: #34d399;
+    }
+
+    .summary-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: #64748b;
     }
 
     .store-matrix {
@@ -617,9 +741,49 @@
   <div class="map-wrapper">
     <div id="loader" class="loader">Menyusun matriks rak toko...</div>
     <div id="floorMap" class="store-matrix"></div>
-    <div id="summaryPlaceholder" class="summary-placeholder">
-      <h3>Mode SUMMARY</h3>
-      <p>Tampilan ringkasan disiapkan untuk tahap pengembangan berikutnya.</p>
+
+    <!-- Konten Laporan SUMMARY -->
+    <div id="summaryContainer" class="summary-container">
+      <!-- 1. Sales By Rak by QTY -->
+      <section class="summary-report-card">
+        <div class="summary-report-header">
+          <h3 class="summary-report-title">1. SALES BY RAK BY QTY</h3>
+          <div class="summary-controls-inline">
+            <label for="topQtyLimit">Tampilkan Rank 1 s/d:</label>
+            <input type="number" id="topQtyLimit" min="1" step="1" value="20" placeholder="Semua" oninput="renderSummaryReports()">
+            <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearRankLimit('topQtyLimit')">Semua</button>
+          </div>
+        </div>
+        <div id="salesByRakQtyGrid" class="summary-matrix-grid"></div>
+      </section>
+
+      <!-- 2. Sales By Rak by AMOUNT -->
+      <section class="summary-report-card">
+        <div class="summary-report-header">
+          <h3 class="summary-report-title">2. SALES BY RAK BY AMOUNT</h3>
+          <div class="summary-controls-inline">
+            <label for="topAmountLimit">Tampilkan Rank 1 s/d:</label>
+            <input type="number" id="topAmountLimit" min="1" step="1" value="20" placeholder="Semua" oninput="renderSummaryReports()">
+            <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearRankLimit('topAmountLimit')">Semua</button>
+          </div>
+        </div>
+        <div id="salesByRakAmountGrid" class="summary-matrix-grid"></div>
+      </section>
+
+      <!-- 3. Sales By GONDOLA / WALL (4 Huruf Awal AG / AW, Ranking by SALES AMOUNT) -->
+      <section class="summary-report-card">
+        <div class="summary-report-header">
+          <h3 class="summary-report-title">3. SALES BY GONDOLA / WALL (4 HURUF AWAL AG / AW)</h3>
+          <div class="summary-controls-inline">
+            <label for="gondolaWallSelect">Tipe:</label>
+            <select id="gondolaWallSelect" onchange="renderSummaryReports()">
+              <option value="GONDOLA">GONDOLA (Awalan AG - 4 Huruf)</option>
+              <option value="WALL">WALL (Awalan AW - 4 Huruf)</option>
+            </select>
+          </div>
+        </div>
+        <div id="salesByGondolaWallGrid" class="summary-matrix-grid"></div>
+      </section>
     </div>
   </div>
 
@@ -723,22 +887,24 @@
       });
 
       const floorMap = document.getElementById('floorMap');
-      const summaryBox = document.getElementById('summaryPlaceholder');
+      const summaryContainer = document.getElementById('summaryContainer');
       const loader = document.getElementById('loader');
 
       if (mode === 'SUMMARY') {
         floorMap.style.display = 'none';
         loader.style.display = 'none';
-        summaryBox.style.display = 'block';
-        document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Menunggu pengembangan tahap berikutnya)';
+        summaryContainer.style.display = 'flex';
+        renderSummaryReports();
+        document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Report Sales By Rak & Gondola/Wall)';
       } else {
-        summaryBox.style.display = 'none';
+        summaryContainer.style.display = 'none';
         floorMap.style.display = 'grid';
         applyFilter();
       }
 
       if (selectedRackItem && document.getElementById('rackModal').style.display === 'flex') {
-        renderModalHeaderAndTable(selectedRackItem);
+        const detailMode = activeNavMode === 'SUMMARY' ? 'SALES' : activeNavMode;
+        renderModalHeaderAndTable(selectedRackItem, detailMode);
       }
     }
 
@@ -838,6 +1004,168 @@
         }
       }
       return 'OTHER';
+    }
+
+    function clearRankLimit(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = '';
+        renderSummaryReports();
+      }
+    }
+
+    function getRackSalesMetrics(item) {
+      const skuList = Array.isArray(item.skuList) ? item.skuList : [];
+      const salesQty = (item.totalSalesQty !== undefined)
+        ? Number(item.totalSalesQty || 0)
+        : skuList.reduce((sum, s) => sum + Number(s.salesQty || 0), 0);
+      const salesAmount = (item.totalSalesAmount !== undefined)
+        ? Number(item.totalSalesAmount || 0)
+        : skuList.reduce((sum, s) => sum + Number(s.salesAmount || 0), 0);
+
+      return { salesQty, salesAmount };
+    }
+
+    function renderRakRankingGrid(containerId, itemsList, sortKey, limitVal) {
+      const grid = document.getElementById(containerId);
+      if (!grid) return;
+
+      const sorted = [...itemsList].sort((a, b) => {
+        const diff = b[sortKey] - a[sortKey];
+        if (diff !== 0) return diff;
+        return String(a.id).localeCompare(String(b.id));
+      });
+
+      const sliced = (limitVal && limitVal > 0) ? sorted.slice(0, limitVal) : sorted;
+
+      if (sliced.length === 0) {
+        grid.innerHTML = `<div class="summary-empty">Tidak ada data rak yang sesuai filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      sliced.forEach((entry, idx) => {
+        const box = document.createElement('div');
+        box.className = 'summary-box clickable';
+        box.onclick = () => openModal(entry.rawItem, 'SALES');
+
+        box.innerHTML = `
+          <div class="summary-box-top">
+            <span class="summary-rack-name">${entry.id}</span>
+            <span class="summary-rank">#${idx + 1}</span>
+          </div>
+          <div class="summary-metric-row">
+            <span class="summary-metric-label">SALES QTY</span>
+            <span class="summary-metric-val qty">${Number(entry.salesQty).toLocaleString('id-ID')} Pcs</span>
+          </div>
+          <div class="summary-metric-row">
+            <span class="summary-metric-label">SALES AMOUNT</span>
+            <span class="summary-metric-val">${formatRupiah(entry.salesAmount)}</span>
+          </div>
+        `;
+        grid.appendChild(box);
+      });
+    }
+
+    function renderGondolaWallGrid() {
+      const grid = document.getElementById('salesByGondolaWallGrid');
+      const modeSelect = document.getElementById('gondolaWallSelect');
+      if (!grid || !modeSelect) return;
+
+      const mode = modeSelect.value; // 'GONDOLA' -> awalan AG, 'WALL' -> awalan AW
+      const targetPrefix = mode === 'WALL' ? 'AW' : 'AG';
+      const keyword = document.getElementById('searchInput').value.trim().toUpperCase();
+
+      const groupsMap = {};
+
+      allItems.forEach(item => {
+        if (item.tipe && item.tipe !== 'RACK') return;
+        const upperId = String(item.id || '').trim().toUpperCase();
+        if (!upperId.startsWith(targetPrefix)) return;
+
+        const code4 = upperId.slice(0, 4);
+        if (keyword && !upperId.includes(keyword) && !code4.includes(keyword)) return;
+
+        const { salesQty, salesAmount } = getRackSalesMetrics(item);
+        if (!groupsMap[code4]) {
+          groupsMap[code4] = {
+            code4: code4,
+            rackCount: 0,
+            salesQty: 0,
+            salesAmount: 0
+          };
+        }
+        groupsMap[code4].rackCount += 1;
+        groupsMap[code4].salesQty += salesQty;
+        groupsMap[code4].salesAmount += salesAmount;
+      });
+
+      const rankedGroups = Object.values(groupsMap).sort((a, b) => {
+        const diff = b.salesAmount - a.salesAmount;
+        if (diff !== 0) return diff;
+        return a.code4.localeCompare(b.code4);
+      });
+
+      if (rankedGroups.length === 0) {
+        grid.innerHTML = `<div class="summary-empty">Tidak ada rak dengan awalan "${targetPrefix}" ditemukan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      rankedGroups.forEach((grp, idx) => {
+        const box = document.createElement('div');
+        box.className = 'summary-box';
+        box.innerHTML = `
+          <div class="summary-box-top">
+            <span class="summary-rack-name">${grp.code4} <span style="font-size:10px; color:#94a3b8; font-weight:600;">(${grp.rackCount} rak)</span></span>
+            <span class="summary-rank">#${idx + 1}</span>
+          </div>
+          <div class="summary-metric-row">
+            <span class="summary-metric-label">SALES QTY</span>
+            <span class="summary-metric-val qty">${Number(grp.salesQty).toLocaleString('id-ID')} Pcs</span>
+          </div>
+          <div class="summary-metric-row">
+            <span class="summary-metric-label">SALES AMOUNT</span>
+            <span class="summary-metric-val">${formatRupiah(grp.salesAmount)}</span>
+          </div>
+        `;
+        grid.appendChild(box);
+      });
+    }
+
+    function renderSummaryReports() {
+      const keyword = document.getElementById('searchInput').value.trim().toUpperCase();
+      const filterStatus = document.getElementById('statusFilter').value;
+      const filterCategory = document.getElementById('categoryFilter').value;
+      const sortedCategories = [...setupCategories].sort((a, b) => b.prefix.length - a.prefix.length);
+
+      const rackEntries = [];
+      allItems.forEach(item => {
+        if (item.tipe && item.tipe !== 'RACK') return;
+        const upperId = String(item.id || '').trim().toUpperCase();
+        const prefix = getAssignedCategoryPrefix(upperId, sortedCategories);
+
+        const matchKeyword = keyword === '' || upperId.includes(keyword);
+        const matchStatus = filterStatus === 'ALL' || item.status === filterStatus;
+        const matchCategory = filterCategory === 'ALL' || prefix === filterCategory;
+
+        if (matchKeyword && matchStatus && matchCategory) {
+          const { salesQty, salesAmount } = getRackSalesMetrics(item);
+          rackEntries.push({
+            id: item.id,
+            salesQty,
+            salesAmount,
+            rawItem: item
+          });
+        }
+      });
+
+      const qtyLimitRaw = parseInt(document.getElementById('topQtyLimit').value, 10);
+      const amountLimitRaw = parseInt(document.getElementById('topAmountLimit').value, 10);
+
+      renderRakRankingGrid('salesByRakQtyGrid', rackEntries, 'salesQty', isNaN(qtyLimitRaw) ? 0 : qtyLimitRaw);
+      renderRakRankingGrid('salesByRakAmountGrid', rackEntries, 'salesAmount', isNaN(amountLimitRaw) ? 0 : amountLimitRaw);
+      renderGondolaWallGrid();
     }
 
     function renderMatrix(res) {
@@ -965,12 +1293,19 @@
 
       const now = new Date().toLocaleTimeString('id-ID');
       document.getElementById('syncStatus').textContent = `Terakhir sinkron: ${now} (${allItems.length} objek)`;
-      if (activeNavMode !== 'SUMMARY') {
+      if (activeNavMode === 'SUMMARY') {
+        renderSummaryReports();
+      } else {
         applyFilter();
       }
     }
 
     function applyFilter() {
+      if (activeNavMode === 'SUMMARY') {
+        renderSummaryReports();
+        return;
+      }
+
       const keyword = document.getElementById('searchInput').value.trim().toUpperCase();
       const filterStatus = document.getElementById('statusFilter').value;
       const filterCategory = document.getElementById('categoryFilter').value;
@@ -1021,19 +1356,19 @@
       applyFilter();
     }
 
-    function renderModalHeaderAndTable(item) {
-      const isSales = activeNavMode === 'SALES';
+    function renderModalHeaderAndTable(item, modeOverride = null) {
+      const effectiveMode = modeOverride || activeNavMode;
+      const isSales = effectiveMode === 'SALES';
       const statsEl = document.getElementById('modalStats');
       const headEl = document.getElementById('skuTableHead');
+      const { salesQty, salesAmount } = getRackSalesMetrics(item);
 
       if (isSales) {
-        const totalSalesQty = Number(item.totalSalesQty || 0).toLocaleString('id-ID');
-        const totalSalesAmount = formatRupiah(item.totalSalesAmount || 0);
         statsEl.innerHTML = `
           <div>Posisi: <strong>Baris ${item.r}, Kolom ${item.c} (${item.cs}ft x ${item.rs})</strong></div>
           <div>Jumlah SKU: <strong>${item.totalSku}</strong> Item</div>
-          <div>Total SALES QTY: <strong>${totalSalesQty}</strong> Pcs</div>
-          <div>Total SALES AMOUNT: <strong>${totalSalesAmount}</strong></div>
+          <div>Total SALES QTY: <strong>${Number(salesQty).toLocaleString('id-ID')}</strong> Pcs</div>
+          <div>Total SALES AMOUNT: <strong>${formatRupiah(salesAmount)}</strong></div>
         `;
         headEl.innerHTML = `
           <tr>
@@ -1061,11 +1396,12 @@
         `;
       }
 
-      renderModalSkuRows();
+      renderModalSkuRows(effectiveMode);
     }
 
-    function renderModalSkuRows() {
-      const isSales = activeNavMode === 'SALES';
+    function renderModalSkuRows(modeOverride = null) {
+      const effectiveMode = modeOverride || activeNavMode;
+      const isSales = effectiveMode === 'SALES';
       const colSpan = isSales ? 5 : 4;
       const tbody = document.getElementById('skuTableBody');
       const skuKeyword = (document.getElementById('modalSkuSearch').value || '').trim().toLowerCase();
@@ -1107,14 +1443,15 @@
       }
     }
 
-    function openModal(item) {
+    function openModal(item, modeOverride = null) {
+      const effectiveMode = modeOverride || activeNavMode;
       selectedRackId = item.id;
       selectedRackItem = item;
-      document.getElementById('modalTitle').textContent = `Rak: ${item.id} (${activeNavMode})`;
+      document.getElementById('modalTitle').textContent = `Rak: ${item.id} (${effectiveMode})`;
       document.getElementById('modalStatus').value = item.status || 'medium';
       document.getElementById('modalSkuSearch').value = '';
 
-      renderModalHeaderAndTable(item);
+      renderModalHeaderAndTable(item, effectiveMode);
       document.getElementById('rackModal').style.display = 'flex';
     }
 
