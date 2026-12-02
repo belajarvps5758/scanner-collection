@@ -345,24 +345,25 @@
       color: #38bdf8;
     }
 
-    /* Matrix Vertikal (1 baris per item tersusun ke bawah, isi menyamping memanjang) */
+    /* Matrix Vertikal (Panjang 40% dari lebar penuh, tersusun ke bawah, isi menyamping) */
     .summary-vertical-matrix {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      overflow-x: auto;
+      width: 40%;
+      max-width: 100%;
     }
 
     .summary-row-item {
       display: grid;
-      grid-template-columns: 56px minmax(140px, 1.4fr) minmax(120px, 1fr) minmax(150px, 1.3fr);
+      grid-template-columns: 42px minmax(75px, 1.2fr) minmax(65px, 0.9fr) minmax(90px, 1.2fr);
       align-items: center;
-      gap: 12px;
-      min-width: 520px;
+      gap: 8px;
+      width: 100%;
       background: #111827;
       border: 1px solid #334155;
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 7px 10px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
@@ -376,9 +377,9 @@
     }
 
     .summary-row-rank {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 2px 5px;
       border-radius: 5px;
       background: rgba(56, 189, 248, 0.15);
       color: #38bdf8;
@@ -386,7 +387,7 @@
     }
 
     .summary-row-name {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: #f8fafc;
       white-space: nowrap;
@@ -395,19 +396,29 @@
     }
 
     .summary-row-qty {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #34d399;
       text-align: right;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .summary-row-amount {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #facc15;
       text-align: right;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 900px) {
+      .summary-vertical-matrix {
+        width: 100%;
+      }
     }
 
     .summary-empty {
@@ -1153,7 +1164,7 @@
         }
 
         const subBadge = grp.rackCount > 1
-          ? ` <span style="font-size:11px; color:#94a3b8; font-weight:600;">(${grp.rackCount} rak)</span>`
+          ? ` <span style="font-size:10px; color:#94a3b8; font-weight:600;">(${grp.rackCount} rak)</span>`
           : '';
 
         rowEl.innerHTML = `
