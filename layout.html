@@ -177,6 +177,36 @@
       align-items: center;
     }
 
+    /* Navigasi Khusus STOCK / SALES / SUMMARY */
+    .custom-nav-group {
+      display: inline-flex;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .custom-nav-btn {
+      background: transparent;
+      color: #94a3b8;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .custom-nav-btn:hover {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .custom-nav-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
     input[type="text"], select {
       background: #0f172a;
       border: 1px solid #334155;
@@ -214,7 +244,8 @@
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.btn-secondary { background: #334155; }
     button.btn-secondary:hover { background: #475569; }
-    
+    button.btn-active-toggle { background: #0f766e; border: 1px solid #2dd4bf; }
+
     button.btn-menu {
       background: #1e293b;
       border: 1px solid #334155;
@@ -224,6 +255,28 @@
       color: #38bdf8;
     }
     button.btn-menu:hover { border-color: #38bdf8; background: #0f172a; }
+
+    .map-subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .zoom-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-box button {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
 
     .map-wrapper {
       overflow: auto;
@@ -235,12 +288,28 @@
       position: relative;
     }
 
+    .summary-placeholder {
+      display: none;
+      padding: 42px 24px;
+      text-align: center;
+      color: #94a3b8;
+      background: #0f172a;
+      border: 1px dashed #334155;
+      border-radius: 10px;
+    }
+
+    .summary-placeholder h3 {
+      margin: 0 0 8px;
+      color: #38bdf8;
+      font-size: 16px;
+    }
+
     .store-matrix {
       display: grid;
       gap: 2px;
       width: max-content;
       min-width: 100%;
-      background-image: 
+      background-image:
         linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     }
@@ -283,8 +352,8 @@
     .medium { background-color: var(--status-medium); color: #0f172a; }
     .easy   { background-color: var(--status-easy); color: #0f172a; }
     .floor  { background-color: var(--status-floor); color: #0f172a; }
-    .pillar { 
-      background-color: var(--status-pillar); 
+    .pillar {
+      background-color: var(--status-pillar);
       color: #94a3b8;
       font-size: 9px;
       cursor: default;
@@ -377,7 +446,7 @@
       border: 1px solid #334155;
       border-radius: 12px;
       width: 100%;
-      max-width: 560px;
+      max-width: 620px;
       max-height: 85vh;
       display: flex;
       flex-direction: column;
@@ -386,7 +455,7 @@
     }
 
     .modal-card h3 { margin: 0 0 8px; color: #38bdf8; font-size: 17px; }
-    
+
     .modal-stats {
       display: flex;
       flex-wrap: wrap;
@@ -399,13 +468,13 @@
       border-radius: 8px;
       border: 1px solid #334155;
     }
-    
+
     .form-group { margin-top: 8px; }
     .form-group label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
-    .form-group select { width: 100%; }
+    .form-group select, .form-group input { width: 100%; }
 
     .sku-table-container {
-      margin-top: 12px;
+      margin-top: 10px;
       max-height: 240px;
       overflow-y: auto;
       border: 1px solid #334155;
@@ -504,13 +573,20 @@
     </div>
 
     <div class="controls">
+      <!-- Navigasi Khusus STOCK / SALES / SUMMARY -->
+      <div id="viewModeNav" class="custom-nav-group" role="tablist" aria-label="Navigasi Mode">
+        <button id="nav-STOCK" class="custom-nav-btn active" onclick="setActiveNav('STOCK')">STOCK</button>
+        <button id="nav-SALES" class="custom-nav-btn" onclick="setActiveNav('SALES')">SALES</button>
+        <button id="nav-SUMMARY" class="custom-nav-btn" onclick="setActiveNav('SUMMARY')">SUMMARY</button>
+      </div>
+
       <!-- Dropdown Pemilih Toko (Hanya menampilkan KODE TOKO) -->
       <select id="storeSelector" class="store-selector" onchange="onStoreChange()">
         <option value="">Memuat Toko...</option>
       </select>
 
       <input type="text" id="searchInput" placeholder="Cari Kode Rak..." onkeyup="applyFilter()">
-      
+
       <select id="statusFilter" onchange="applyFilter()">
         <option value="ALL">Semua Status Kepadatan</option>
         <option value="hard">Merah - Padat & Rumit</option>
@@ -523,13 +599,28 @@
         <option value="ALL">Semua Kategori Rak</option>
       </select>
 
+      <button id="btnAutoSync" class="btn-secondary btn-active-toggle" onclick="toggleAutoSync()">⏱ Auto: ON</button>
       <button onclick="loadMapData()">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <div class="map-subbar">
+    <div id="filterInfo">Menampilkan semua rak</div>
+    <div class="zoom-box">
+      <span>Skala: <strong id="zoomLabel">100%</strong></span>
+      <button class="btn-secondary" onclick="adjustZoom(-0.15)">-</button>
+      <button class="btn-secondary" onclick="resetZoom()">100%</button>
+      <button class="btn-secondary" onclick="adjustZoom(0.15)">+</button>
     </div>
   </div>
 
   <div class="map-wrapper">
     <div id="loader" class="loader">Menyusun matriks rak toko...</div>
     <div id="floorMap" class="store-matrix"></div>
+    <div id="summaryPlaceholder" class="summary-placeholder">
+      <h3>Mode SUMMARY</h3>
+      <p>Tampilan ringkasan disiapkan untuk tahap pengembangan berikutnya.</p>
+    </div>
   </div>
 
   <div class="legend-section">
@@ -565,12 +656,8 @@
   <div id="rackModal" class="modal-backdrop">
     <div class="modal-card">
       <h3 id="modalTitle">Detail Rak</h3>
-      <div class="modal-stats">
-        <div>Posisi: <strong id="modalPos">-</strong></div>
-        <div>Jumlah SKU: <strong id="modalTotalSku">0</strong> Item</div>
-        <div>Total Stock: <strong id="modalTotalStock">0</strong> Pcs</div>
-      </div>
-      
+      <div id="modalStats" class="modal-stats"></div>
+
       <div class="form-group">
         <label>Ubah Status Kepadatan Warna (Simpan ke Sheet LEGEND Toko Ini):</label>
         <select id="modalStatus">
@@ -581,16 +668,14 @@
         </select>
       </div>
 
+      <div class="form-group">
+        <label>Cari SKU / Nama Barang di Rak Ini:</label>
+        <input type="text" id="modalSkuSearch" placeholder="Ketik SKU atau nama barang..." onkeyup="renderModalSkuRows()">
+      </div>
+
       <div class="sku-table-container">
         <table class="sku-table">
-          <thead>
-            <tr>
-              <th>SKU</th>
-              <th>Nama Barang</th>
-              <th class="text-right">Harga</th>
-              <th class="text-center">Stock</th>
-            </tr>
-          </thead>
+          <thead id="skuTableHead"></thead>
           <tbody id="skuTableBody">
             <tr><td colspan="4" style="text-align:center; color:#64748b;">Tidak ada data SKU</td></tr>
           </tbody>
@@ -612,9 +697,17 @@
     let setupCategories = [];
     let storeList = [];
     let selectedRackId = null;
+    let selectedRackItem = null;
     let currentSheetId = '';
+    let activeNavMode = 'STOCK'; // STOCK | SALES | SUMMARY
     let storesInitialized = false;
+    let autoSyncEnabled = true;
+    let zoomFactor = 1;
+    let currentGridMeta = { maxRow: 0, maxCol: 0 };
 
+    const BASE_CELL_W = 28;
+    const BASE_CELL_H = 32;
+    const BASE_GAP = 2;
     const categoryColors = ['#38bdf8', '#a855f7', '#ec4899', '#f97316', '#84cc16', '#14b8a6', '#6366f1', '#eab308'];
 
     function toggleSidebar() {
@@ -622,9 +715,75 @@
       document.getElementById('sidebarOverlay').classList.toggle('open');
     }
 
+    function setActiveNav(mode) {
+      activeNavMode = mode;
+      ['STOCK', 'SALES', 'SUMMARY'].forEach(m => {
+        const btn = document.getElementById(`nav-${m}`);
+        if (btn) btn.classList.toggle('active', m === mode);
+      });
+
+      const floorMap = document.getElementById('floorMap');
+      const summaryBox = document.getElementById('summaryPlaceholder');
+      const loader = document.getElementById('loader');
+
+      if (mode === 'SUMMARY') {
+        floorMap.style.display = 'none';
+        loader.style.display = 'none';
+        summaryBox.style.display = 'block';
+        document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Menunggu pengembangan tahap berikutnya)';
+      } else {
+        summaryBox.style.display = 'none';
+        floorMap.style.display = 'grid';
+        applyFilter();
+      }
+
+      if (selectedRackItem && document.getElementById('rackModal').style.display === 'flex') {
+        renderModalHeaderAndTable(selectedRackItem);
+      }
+    }
+
+    function toggleAutoSync() {
+      autoSyncEnabled = !autoSyncEnabled;
+      const btn = document.getElementById('btnAutoSync');
+      if (autoSyncEnabled) {
+        btn.textContent = '⏱ Auto: ON';
+        btn.classList.add('btn-active-toggle');
+      } else {
+        btn.textContent = '⏱ Auto: OFF';
+        btn.classList.remove('btn-active-toggle');
+      }
+    }
+
+    function applyGridSize(maxRow, maxCol) {
+      const mapContainer = document.getElementById('floorMap');
+      if (!maxRow || !maxCol) return;
+
+      const cellWidth = Math.round(BASE_CELL_W * zoomFactor);
+      const cellHeight = Math.round(BASE_CELL_H * zoomFactor);
+      const gap = Math.max(1, Math.round(BASE_GAP * zoomFactor));
+
+      mapContainer.style.gap = `${gap}px`;
+      mapContainer.style.gridTemplateColumns = `repeat(${maxCol}, ${cellWidth}px)`;
+      mapContainer.style.gridTemplateRows = `repeat(${maxRow}, ${cellHeight}px)`;
+      mapContainer.style.backgroundSize = `${cellWidth + gap}px ${cellHeight + gap}px`;
+      document.getElementById('zoomLabel').textContent = `${Math.round(zoomFactor * 100)}%`;
+    }
+
+    function adjustZoom(delta) {
+      zoomFactor = Math.min(2, Math.max(0.55, Number((zoomFactor + delta).toFixed(2))));
+      applyGridSize(currentGridMeta.maxRow, currentGridMeta.maxCol);
+    }
+
+    function resetZoom() {
+      zoomFactor = 1;
+      applyGridSize(currentGridMeta.maxRow, currentGridMeta.maxCol);
+    }
+
     window.onload = function() {
       loadMapData();
-      setInterval(() => loadMapData(true), 45000);
+      setInterval(() => {
+        if (autoSyncEnabled) loadMapData(true);
+      }, 45000);
     };
 
     function formatRupiah(angka) {
@@ -645,7 +804,7 @@
       const selector = document.getElementById('storeSelector');
       currentSheetId = selector.value;
       updateHeaderStoreName(currentSheetId);
-      
+
       document.getElementById('floorMap').innerHTML = '';
       const loader = document.getElementById('loader');
       loader.style.display = 'block';
@@ -662,7 +821,7 @@
         const url = `${GAS_WEB_APP_URL}?action=getMatrix&sheetId=${encodeURIComponent(currentSheetId)}`;
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
-        
+
         const res = await response.json();
         renderMatrix(res);
       } catch (err) {
@@ -670,6 +829,15 @@
         document.getElementById('loader').textContent = 'Gagal memuat data: ' + err.message;
         document.getElementById('syncStatus').textContent = 'Koneksi terputus';
       }
+    }
+
+    function getAssignedCategoryPrefix(rackIdUpper, sortedCategories) {
+      for (let cat of sortedCategories) {
+        if (cat.prefix && rackIdUpper.startsWith(cat.prefix)) {
+          return cat.prefix;
+        }
+      }
+      return 'OTHER';
     }
 
     function renderMatrix(res) {
@@ -701,8 +869,10 @@
       }
 
       loader.style.display = 'none';
-      allItems = res.items;
+      allItems = res.items || [];
       setupCategories = res.categories || [];
+
+      const sortedCategories = [...setupCategories].sort((a, b) => b.prefix.length - a.prefix.length);
 
       const catSelect = document.getElementById('categoryFilter');
       const prevCatValue = catSelect.value;
@@ -713,34 +883,23 @@
       catSelect.innerHTML += `<option value="OTHER">OTHER (Lainnya)</option>`;
       if (prevCatValue) catSelect.value = prevCatValue;
 
+      currentGridMeta = { maxRow: res.maxRow, maxCol: res.maxCol };
       const mapContainer = document.getElementById('floorMap');
       mapContainer.innerHTML = '';
-
-      const cellWidth = 28;
-      const cellHeight = 32;
-
-      mapContainer.style.gridTemplateColumns = `repeat(${res.maxCol}, ${cellWidth}px)`;
-      mapContainer.style.gridTemplateRows = `repeat(${res.maxRow}, ${cellHeight}px)`;
-      mapContainer.style.backgroundSize = `${cellWidth + 2}px ${cellHeight + 2}px`;
+      applyGridSize(res.maxRow, res.maxCol);
 
       const counts = { hard: 0, medium: 0, easy: 0, floor: 0 };
       const catCounts = {};
       setupCategories.forEach(cat => { catCounts[cat.prefix] = 0; });
       catCounts['OTHER'] = 0;
 
-      res.items.forEach(item => {
+      allItems.forEach(item => {
         const el = document.createElement('div');
-        el.dataset.id = item.id.toUpperCase();
+        const rackIdUpper = String(item.id || '').toUpperCase();
+        el.dataset.id = rackIdUpper;
         el.dataset.status = item.status;
 
-        let assignedPrefix = 'OTHER';
-        const rackIdUpper = item.id.toUpperCase();
-        for (let cat of setupCategories) {
-          if (rackIdUpper.startsWith(cat.prefix)) {
-            assignedPrefix = cat.prefix;
-            break;
-          }
-        }
+        const assignedPrefix = getAssignedCategoryPrefix(rackIdUpper, sortedCategories);
         el.dataset.prefix = assignedPrefix;
 
         let styleClass = item.status;
@@ -788,7 +947,7 @@
       setupCategories.forEach((cat, index) => {
         const color = categoryColors[index % categoryColors.length];
         const count = catCounts[cat.prefix] || 0;
-        
+
         catGrid.innerHTML += `
           <div class="legend-item" onclick="filterByCategory('${cat.prefix}')">
             <div class="legend-badge" style="background-color: ${color};">${count}</div>
@@ -805,8 +964,10 @@
       `;
 
       const now = new Date().toLocaleTimeString('id-ID');
-      document.getElementById('syncStatus').textContent = `Terakhir sinkron: ${now} (${res.items.length} objek)`;
-      applyFilter();
+      document.getElementById('syncStatus').textContent = `Terakhir sinkron: ${now} (${allItems.length} objek)`;
+      if (activeNavMode !== 'SUMMARY') {
+        applyFilter();
+      }
     }
 
     function applyFilter() {
@@ -814,6 +975,9 @@
       const filterStatus = document.getElementById('statusFilter').value;
       const filterCategory = document.getElementById('categoryFilter').value;
       const racks = document.querySelectorAll('.rack');
+
+      let matchedRacks = 0;
+      let totalRacks = 0;
 
       racks.forEach(el => {
         el.classList.remove('dimmed', 'highlight');
@@ -826,16 +990,23 @@
           return;
         }
 
+        totalRacks++;
         const matchKeyword = keyword === '' || id.includes(keyword);
         const matchStatus = filterStatus === 'ALL' || status === filterStatus;
         const matchCategory = filterCategory === 'ALL' || prefix === filterCategory;
 
         if (matchKeyword && matchStatus && matchCategory) {
+          matchedRacks++;
           if (keyword !== '') el.classList.add('highlight');
         } else {
           el.classList.add('dimmed');
         }
       });
+
+      const isFiltered = keyword !== '' || filterStatus !== 'ALL' || filterCategory !== 'ALL';
+      document.getElementById('filterInfo').textContent = isFiltered
+        ? `Mode: ${activeNavMode} | Cocok: ${matchedRacks} dari ${totalRacks} rak`
+        : `Mode: ${activeNavMode} | Menampilkan semua rak (${totalRacks} rak)`;
     }
 
     function quickFilterStatus(status) {
@@ -850,38 +1021,107 @@
       applyFilter();
     }
 
-    function openModal(item) {
-      selectedRackId = item.id;
-      document.getElementById('modalTitle').textContent = `Rak: ${item.id}`;
-      document.getElementById('modalPos').textContent = `Baris ${item.r}, Kolom ${item.c} (${item.cs}ft x ${item.rs})`;
-      document.getElementById('modalTotalSku').textContent = item.totalSku;
-      document.getElementById('modalTotalStock').textContent = Number(item.totalStock || 0).toLocaleString('id-ID');
-      document.getElementById('modalStatus').value = item.status || 'medium';
+    function renderModalHeaderAndTable(item) {
+      const isSales = activeNavMode === 'SALES';
+      const statsEl = document.getElementById('modalStats');
+      const headEl = document.getElementById('skuTableHead');
 
-      const tbody = document.getElementById('skuTableBody');
-      tbody.innerHTML = '';
-
-      if (item.skuList && item.skuList.length > 0) {
-        item.skuList.forEach(row => {
-          tbody.innerHTML += `
-            <tr>
-              <td><strong>${row.sku}</strong></td>
-              <td>${row.name}</td>
-              <td class="text-right">${formatRupiah(row.harga)}</td>
-              <td class="text-center"><strong>${Number(row.stock).toLocaleString('id-ID')}</strong></td>
-            </tr>
-          `;
-        });
+      if (isSales) {
+        const totalSalesQty = Number(item.totalSalesQty || 0).toLocaleString('id-ID');
+        const totalSalesAmount = formatRupiah(item.totalSalesAmount || 0);
+        statsEl.innerHTML = `
+          <div>Posisi: <strong>Baris ${item.r}, Kolom ${item.c} (${item.cs}ft x ${item.rs})</strong></div>
+          <div>Jumlah SKU: <strong>${item.totalSku}</strong> Item</div>
+          <div>Total SALES QTY: <strong>${totalSalesQty}</strong> Pcs</div>
+          <div>Total SALES AMOUNT: <strong>${totalSalesAmount}</strong></div>
+        `;
+        headEl.innerHTML = `
+          <tr>
+            <th>SKU</th>
+            <th>Nama Barang</th>
+            <th class="text-right">Harga</th>
+            <th class="text-center">SALES QTY</th>
+            <th class="text-right">SALES AMOUNT</th>
+          </tr>
+        `;
       } else {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b; padding:12px;">Belum ada data SKU di rak ini</td></tr>`;
+        statsEl.innerHTML = `
+          <div>Posisi: <strong>Baris ${item.r}, Kolom ${item.c} (${item.cs}ft x ${item.rs})</strong></div>
+          <div>Jumlah SKU: <strong>${item.totalSku}</strong> Item</div>
+          <div>Total Stock: <strong>${Number(item.totalStock || 0).toLocaleString('id-ID')}</strong> Pcs</div>
+          <div>Nilai Stok: <strong>${formatRupiah(item.totalValue || 0)}</strong></div>
+        `;
+        headEl.innerHTML = `
+          <tr>
+            <th>SKU</th>
+            <th>Nama Barang</th>
+            <th class="text-right">Harga</th>
+            <th class="text-center">Stock</th>
+          </tr>
+        `;
       }
 
+      renderModalSkuRows();
+    }
+
+    function renderModalSkuRows() {
+      const isSales = activeNavMode === 'SALES';
+      const colSpan = isSales ? 5 : 4;
+      const tbody = document.getElementById('skuTableBody');
+      const skuKeyword = (document.getElementById('modalSkuSearch').value || '').trim().toLowerCase();
+      tbody.innerHTML = '';
+
+      const list = (selectedRackItem && selectedRackItem.skuList) ? selectedRackItem.skuList : [];
+      const filteredList = skuKeyword
+        ? list.filter(row =>
+            String(row.sku || '').toLowerCase().includes(skuKeyword) ||
+            String(row.name || '').toLowerCase().includes(skuKeyword)
+          )
+        : list;
+
+      if (filteredList.length > 0) {
+        filteredList.forEach(row => {
+          if (isSales) {
+            tbody.innerHTML += `
+              <tr>
+                <td><strong>${row.sku}</strong></td>
+                <td>${row.name}</td>
+                <td class="text-right">${formatRupiah(row.harga)}</td>
+                <td class="text-center"><strong>${Number(row.salesQty || 0).toLocaleString('id-ID')}</strong></td>
+                <td class="text-right"><strong>${formatRupiah(row.salesAmount || 0)}</strong></td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML += `
+              <tr>
+                <td><strong>${row.sku}</strong></td>
+                <td>${row.name}</td>
+                <td class="text-right">${formatRupiah(row.harga)}</td>
+                <td class="text-center"><strong>${Number(row.stock || 0).toLocaleString('id-ID')}</strong></td>
+              </tr>
+            `;
+          }
+        });
+      } else {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; color:#64748b; padding:12px;">${skuKeyword ? 'Tidak ada SKU yang cocok dengan pencarian' : 'Belum ada data SKU di rak ini'}</td></tr>`;
+      }
+    }
+
+    function openModal(item) {
+      selectedRackId = item.id;
+      selectedRackItem = item;
+      document.getElementById('modalTitle').textContent = `Rak: ${item.id} (${activeNavMode})`;
+      document.getElementById('modalStatus').value = item.status || 'medium';
+      document.getElementById('modalSkuSearch').value = '';
+
+      renderModalHeaderAndTable(item);
       document.getElementById('rackModal').style.display = 'flex';
     }
 
     function closeModal() {
       document.getElementById('rackModal').style.display = 'none';
       selectedRackId = null;
+      selectedRackItem = null;
     }
 
     async function saveStatusToLegend() {
@@ -891,6 +1131,7 @@
       btn.textContent = 'Menyimpan ke LEGEND...';
 
       const newStatus = document.getElementById('modalStatus').value;
+      const targetUpperId = String(selectedRackId).toUpperCase();
 
       try {
         const response = await fetch(GAS_WEB_APP_URL, {
@@ -907,10 +1148,22 @@
         const res = await response.json();
         if (res.error) throw new Error(res.error);
 
+        allItems = allItems.map(it =>
+          String(it.id || '').toUpperCase() === targetUpperId ? { ...it, status: newStatus } : it
+        );
+        renderMatrix({
+          maxRow: currentGridMeta.maxRow,
+          maxCol: currentGridMeta.maxCol,
+          items: allItems,
+          categories: setupCategories,
+          stores: storeList,
+          activeSheetId: currentSheetId
+        });
+
         btn.disabled = false;
         btn.textContent = 'Simpan ke Sheet LEGEND';
         closeModal();
-        loadMapData();
+        loadMapData(true);
       } catch (err) {
         alert('Gagal menyimpan: ' + err.message);
         btn.disabled = false;
