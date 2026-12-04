@@ -1015,7 +1015,7 @@
         <button id="nav-SUMMARY" class="custom-nav-btn" onclick="setActiveNav('SUMMARY')">SUMMARY</button>
       </div>
 
-      <!-- Dropdown Pemilih Toko (Hanya menampilkan KODE TOKO) -->
+      <!-- Dropdown Pemilih Toko (Hanya menampilkan KODE TOKO dari SETUP!B2 -> range D5:F) -->
       <select id="storeSelector" class="store-selector" onchange="onStoreChange()">
         <option value="">Memuat Toko...</option>
       </select>
@@ -1261,6 +1261,7 @@
     let storeList = [];
     let selectedRackId = null;
     let selectedRackItem = null;
+    let currentStoreKey = '';
     let currentSheetId = '';
     let activeNavMode = 'STOCK'; // STOCK | SALES | SUMMARY
     let storesInitialized = false;
@@ -1429,9 +1430,9 @@
       return `${pct.toFixed(1)}%`;
     }
 
-    function updateHeaderStoreName(sheetId) {
+    function updateHeaderStoreName(key) {
       const headerSpan = document.getElementById('headerStoreName');
-      const found = storeList.find(s => s.sheetId === sheetId);
+      const found = storeList.find(s => s.id === key || s.code === key || s.sheetId === key);
       if (found && found.storeName) {
         headerSpan.textContent = `- ${found.storeName.toUpperCase()}`;
       } else {
@@ -1441,8 +1442,10 @@
 
     function onStoreChange() {
       const selector = document.getElementById('storeSelector');
-      currentSheetId = selector.value;
-      updateHeaderStoreName(currentSheetId);
+      currentStoreKey = selector.value;
+      const found = storeList.find(s => s.id === currentStoreKey || s.code === currentStoreKey);
+      currentSheetId = found ? found.sheetId : currentStoreKey;
+      updateHeaderStoreName(currentStoreKey);
 
       document.getElementById('floorMap').innerHTML = '';
       const loader = document.getElementById('loader');
@@ -1480,7 +1483,7 @@
       try {
         const queryParams = new URLSearchParams({
           action: 'getMatrix',
-          sheetId: currentSheetId,
+          sheetId: currentStoreKey || currentSheetId,
           startDate: startDate,
           endDate: endDate
         });
@@ -2016,16 +2019,19 @@
         const storeSelect = document.getElementById('storeSelector');
         storeSelect.innerHTML = '';
         storeList.forEach(s => {
-          storeSelect.innerHTML += `<option value="${s.sheetId}">${s.code}</option>`;
+          const optVal = s.id || s.code || s.sheetId;
+          storeSelect.innerHTML += `<option value="${optVal}">${s.code}</option>`;
         });
-        if (res.activeSheetId) {
-          storeSelect.value = res.activeSheetId;
-          currentSheetId = res.activeSheetId;
+        const selectedKey = res.activeStoreId || res.activeStoreCode || res.activeSheetId;
+        if (selectedKey) {
+          storeSelect.value = selectedKey;
+          currentStoreKey = selectedKey;
+          currentSheetId = res.activeSheetId || '';
         }
         storesInitialized = true;
       }
 
-      updateHeaderStoreName(currentSheetId || res.activeSheetId);
+      updateHeaderStoreName(currentStoreKey || res.activeStoreId || res.activeSheetId);
 
       // Tampilkan info batas tanggal dari sheet SALES
       if (res.dateBounds) {
@@ -2355,6 +2361,7 @@
           items: allItems,
           categories: setupCategories,
           stores: storeList,
+          activeStoreId: currentStoreKey,
           activeSheetId: currentSheetId
         });
 
