@@ -394,6 +394,35 @@
     .kpi-card:nth-child(3) { border-top-color: #0369a1; }
     .kpi-card:nth-child(4) { border-top-color: #d97706; }
 
+    .kpi-card.clickable-kpi {
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .kpi-card.clickable-kpi:hover {
+      transform: translateY(-1px);
+      border-color: #d97706;
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.15);
+    }
+
+    .kpi-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-badge-link {
+      font-size: 10px;
+      font-weight: 800;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     .kpi-label {
       font-size: 10px;
       font-weight: 800;
@@ -666,11 +695,12 @@
       border-radius: 8px;
     }
 
-    /* Modal Rincian Sub-Rak Tema Cerah */
+    /* Modal Rincian Sub-Rak & Zero Sales Tema Cerah */
     .modal-card.light-report-modal {
       background: #ffffff;
       color: #0f172a;
       border: 1px solid #cbd5e1;
+      max-width: 720px;
     }
 
     .modal-card.light-report-modal h3 {
@@ -686,6 +716,7 @@
     .modal-card.light-report-modal .sku-table-container {
       background: #ffffff;
       border-color: #cbd5e1;
+      max-height: 340px;
     }
 
     .modal-card.light-report-modal .sku-table th {
@@ -1250,6 +1281,38 @@
     </div>
   </div>
 
+  <!-- Modal Rincian Rak Zero Sales (Ada Stok, Penjualan 0) -->
+  <div id="zeroSalesModal" class="modal-backdrop">
+    <div class="modal-card light-report-modal">
+      <h3 id="zeroSalesModalTitle">Rincian Rak Zero Sales (Ada Stok, Penjualan 0)</h3>
+      <div id="zeroSalesModalStats" class="modal-stats"></div>
+
+      <div class="form-group" style="margin-top:0;">
+        <label style="color:#475569; font-weight:700;">Filter Kode Rak Zero Sales:</label>
+        <input type="text" id="zeroSalesSearchInput" placeholder="Ketik kode rak..." onkeyup="renderZeroSalesTableRows()" style="background:#f8fafc; border-color:#cbd5e1; color:#0f172a;">
+      </div>
+
+      <div class="sku-table-container">
+        <table class="sku-table">
+          <thead>
+            <tr>
+              <th>Kode Rak</th>
+              <th class="text-center">SKU</th>
+              <th class="text-right">Total Stock</th>
+              <th class="text-right">Nilai Stok</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="zeroSalesTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeZeroSalesModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastNotice" class="toast-notice"></div>
 
   <script>
@@ -1269,6 +1332,7 @@
     let zoomFactor = 1;
     let currentGridMeta = { maxRow: 0, maxCol: 0 };
     let lastWaReportText = '';
+    let lastZeroSalesEntries = [];
     let qtyBarChartInstance = null;
     let amountBarChartInstance = null;
 
@@ -1355,6 +1419,7 @@
 
     function locateRackOnFloorMap(rackId) {
       if (!rackId) return;
+      closeZeroSalesModal();
       closeSubRackModal();
       closeModal();
 
@@ -1546,9 +1611,15 @@
       const totalStockValue = rackEntries.reduce((acc, r) => acc + r.stockValue, 0);
       const totalStockQty = rackEntries.reduce((acc, r) => acc + r.stockQty, 0);
 
+      const zeroSalesEntries = rackEntries
+        .filter(r => r.salesAmount <= 0 && r.salesQty <= 0 && r.stockQty > 0)
+        .sort((a, b) => b.stockValue - a.stockValue);
+
+      lastZeroSalesEntries = zeroSalesEntries;
+      const zeroSalesWithStockCount = zeroSalesEntries.length;
+
       const topAmountRack = [...rackEntries].sort((a, b) => b.salesAmount - a.salesAmount)[0];
       const topQtyRack = [...rackEntries].sort((a, b) => b.salesQty - a.salesQty)[0];
-      const zeroSalesWithStockCount = rackEntries.filter(r => r.salesAmount <= 0 && r.salesQty <= 0 && r.stockQty > 0).length;
 
       const topAmtShare = topAmountRack ? formatPct(topAmountRack.salesAmount, totalSalesAmount) : '0.0%';
       const topQtyShare = topQtyRack ? formatPct(topQtyRack.salesQty, totalSalesQty) : '0.0%';
@@ -1569,12 +1640,76 @@
           <span class="kpi-value cyan">${topAmountRack ? topAmountRack.id : '-'}</span>
           <span class="kpi-sub">${topAmountRack ? `${formatRupiah(topAmountRack.salesAmount)} (${topAmtShare})` : 'Belum ada data'}</span>
         </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Stock Value &amp; Zero Sales</span>
+        <div class="kpi-card clickable-kpi" onclick="openZeroSalesModal()" title="Klik untuk melihat daftar rincian rak Zero Sales">
+          <div class="kpi-label-row">
+            <span class="kpi-label">Stock Value &amp; Zero Sales</span>
+            <span class="kpi-badge-link">Klik lihat rak</span>
+          </div>
           <span class="kpi-value amber">${zeroSalesWithStockCount} Rak</span>
           <span class="kpi-sub">Stok: ${Number(totalStockQty).toLocaleString('id-ID')} Pcs (${formatRupiah(totalStockValue)})</span>
         </div>
       `;
+    }
+
+    function openZeroSalesModal() {
+      const modal = document.getElementById('zeroSalesModal');
+      if (!modal) return;
+
+      const totalZeroStockQty = lastZeroSalesEntries.reduce((s, r) => s + r.stockQty, 0);
+      const totalZeroStockVal = lastZeroSalesEntries.reduce((s, r) => s + r.stockValue, 0);
+
+      document.getElementById('zeroSalesModalTitle').textContent =
+        `Rincian Rak Zero Sales (${lastZeroSalesEntries.length} Rak)`;
+      document.getElementById('zeroSalesModalStats').innerHTML = `
+        <div>Jumlah Rak: <strong>${lastZeroSalesEntries.length}</strong> Rak</div>
+        <div>Total Stock Zero Sales: <strong>${Number(totalZeroStockQty).toLocaleString('id-ID')}</strong> Pcs</div>
+        <div>Total Nilai Stok: <strong>${formatRupiah(totalZeroStockVal)}</strong></div>
+      `;
+      document.getElementById('zeroSalesSearchInput').value = '';
+      renderZeroSalesTableRows();
+      modal.style.display = 'flex';
+    }
+
+    function closeZeroSalesModal() {
+      const modal = document.getElementById('zeroSalesModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function renderZeroSalesTableRows() {
+      const tbody = document.getElementById('zeroSalesTableBody');
+      if (!tbody) return;
+
+      const kw = (document.getElementById('zeroSalesSearchInput')?.value || '').trim().toUpperCase();
+      const filtered = kw
+        ? lastZeroSalesEntries.filter(r => String(r.id || '').toUpperCase().includes(kw))
+        : lastZeroSalesEntries;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:14px;">Tidak ada rak Zero Sales yang sesuai.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = '';
+      filtered.forEach((entry, idx) => {
+        const palette = getRandomPaletteForKey(entry.id + '_zs_' + idx);
+        const tr = document.createElement('tr');
+        tr.style.backgroundColor = palette.bg;
+        tr.style.cursor = 'pointer';
+        tr.onclick = () => {
+          closeZeroSalesModal();
+          openModal(entry.rawItem, 'STOCK');
+        };
+        tr.innerHTML = `
+          <td><strong style="color:#0f172a;">${entry.id}</strong></td>
+          <td class="text-center">${entry.rawItem.totalSku || 0}</td>
+          <td class="text-right"><strong>${Number(entry.stockQty).toLocaleString('id-ID')} Pcs</strong></td>
+          <td class="text-right"><strong>${formatRupiah(entry.stockValue)}</strong></td>
+          <td class="text-center">
+            <button type="button" class="btn-mini-action" onclick="event.stopPropagation(); locateRackOnFloorMap('${entry.id}')">📍 Denah</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function renderHorizontalBarChart(canvasId, wrapId, subtitleId, existingChart, slicedEntries, valueKey, datasetLabel, isCurrency) {
