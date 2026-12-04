@@ -6,6 +6,8 @@
   <title>Store Floor Plan & Stock Matrix</title>
   <!-- Font Awesome untuk Ikon Sidebar -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js untuk Grafik Batang SUMMARY -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg-dark: #090d16;
@@ -30,7 +32,7 @@
       padding: 16px;
     }
 
-    /* Warna Utilitas Ikon (Sesuai Tailwind classes di menu Anda) */
+    /* Warna Utilitas Ikon */
     .text-cyan-400 { color: #22d3ee; }
     .text-amber-400 { color: #fbbf24; }
     .text-amber-500 { color: #f59e0b; }
@@ -207,7 +209,7 @@
       color: #ffffff;
     }
 
-    input[type="text"], input[type="number"], select {
+    input[type="text"], input[type="number"], input[type="date"], select {
       background: #0f172a;
       border: 1px solid #334155;
       color: #f8fafc;
@@ -224,7 +226,7 @@
       color: #38bdf8;
     }
 
-    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus, select:focus {
       border-color: #38bdf8;
     }
 
@@ -286,7 +288,7 @@
       padding: 20px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
-      max-height: 72vh;
+      max-height: 75vh;
       position: relative;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
@@ -310,28 +312,63 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      padding: 11px 16px;
+      padding: 12px 16px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
-    .summary-badge-note {
-      font-size: 12px;
-      color: #475569;
+    .date-range-controls {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
     }
 
-    .summary-badge-note strong {
-      color: #0369a1;
+    .date-range-controls input[type="date"] {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 7px;
     }
 
-    .summary-badge-note .fa-chart-line {
-      color: #0369a1;
+    .date-range-controls input[type="date"]:focus {
+      border-color: #0284c7;
+      background: #ffffff;
+    }
+
+    .btn-apply-date {
+      background: #0284c7;
+      color: #ffffff;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-reset-date {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-reset-date:hover {
+      background: #cbd5e1;
+    }
+
+    .date-bounds-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
     }
 
     /* KPI Executive Strip (Tema Report Cerah) */
@@ -466,8 +503,8 @@
     .summary-vertical-matrix {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px 10px;
-      width: 80%;
+      gap: 8px 10px;
+      width: 85%;
       max-width: 100%;
     }
 
@@ -476,11 +513,12 @@
       flex-direction: column;
       gap: 5px;
       width: 100%;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--card-bg, #f8fafc);
+      border: 1px solid var(--card-border, #cbd5e1);
+      border-left: 4px solid var(--card-accent, #0284c7);
       border-radius: 8px;
       padding: 7px 10px;
-      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
 
     .summary-row-item.clickable {
@@ -488,9 +526,9 @@
     }
 
     .summary-row-item.clickable:hover {
-      border-color: #0284c7;
-      background: #eff6ff;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);
+      transform: translateY(-1px);
+      filter: brightness(0.97);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
     }
 
     .summary-row-main {
@@ -506,8 +544,9 @@
       font-weight: 800;
       padding: 2px 5px;
       border-radius: 5px;
-      background: #e0f2fe;
-      color: #0369a1;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      color: #0f172a;
       text-align: center;
     }
 
@@ -522,8 +561,8 @@
 
     .summary-row-qty {
       font-size: 11px;
-      font-weight: 700;
-      color: #047857;
+      font-weight: 800;
+      color: #065f46;
       text-align: right;
       white-space: nowrap;
       overflow: hidden;
@@ -533,7 +572,7 @@
     .summary-row-amount {
       font-size: 11px;
       font-weight: 800;
-      color: #92400e;
+      color: #78350f;
       text-align: right;
       white-space: nowrap;
       overflow: hidden;
@@ -541,9 +580,9 @@
     }
 
     .btn-locate-rack {
-      background: #e0f2fe;
+      background: rgba(255, 255, 255, 0.9);
       color: #0369a1;
-      border: 1px solid #bae6fd;
+      border: 1px solid rgba(3, 105, 161, 0.35);
       padding: 3px 7px;
       border-radius: 5px;
       font-size: 10px;
@@ -566,27 +605,48 @@
     .summary-progress-track {
       flex: 1;
       height: 5px;
-      background: #e2e8f0;
+      background: rgba(15, 23, 42, 0.12);
       border-radius: 999px;
       overflow: hidden;
     }
 
     .summary-progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #0284c7, #0ea5e9);
+      background: var(--card-accent, #0284c7);
       border-radius: 999px;
-    }
-
-    .summary-progress-fill.qty-fill {
-      background: linear-gradient(90deg, #059669, #10b981);
     }
 
     .summary-share-text {
       font-size: 10px;
-      font-weight: 700;
-      color: #475569;
+      font-weight: 800;
+      color: #334155;
       min-width: 42px;
       text-align: right;
+    }
+
+    /* Grafik Batang di Bawah Matrix 1 & 2 */
+    .summary-chart-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .summary-chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .summary-chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
     }
 
     @media (max-width: 900px) {
@@ -995,12 +1055,25 @@
 
     <!-- Konten Laporan SUMMARY (Tema Cerah Profesional Report) -->
     <div id="summaryContainer" class="summary-container">
-      <!-- Toolbar Aksi SUMMARY -->
+      <!-- Toolbar Filter Tanggal & Copy WA -->
       <div class="summary-top-toolbar">
-        <div class="summary-badge-note">
-          <i class="fa-solid fa-chart-line"></i>
-          <span>Executive Report mengikuti filter aktif &amp; klik <strong>📍 Denah</strong> untuk menyorot rak.</span>
+        <div class="date-range-controls">
+          <i class="fa-solid fa-calendar-range" style="color:#0369a1;"></i>
+          <label for="salesStartDate">Tanggal Start:</label>
+          <input type="date" id="salesStartDate" onchange="applySalesDateRange()">
+
+          <label for="salesEndDate">Tanggal End:</label>
+          <input type="date" id="salesEndDate" onchange="applySalesDateRange()">
+
+          <button type="button" class="btn-apply-date" onclick="applySalesDateRange()">
+            <i class="fa-solid fa-filter"></i> Terapkan
+          </button>
+          <button type="button" class="btn-reset-date" onclick="resetSalesDateRange()">
+            Semua Tanggal
+          </button>
+          <span id="dateBoundsHint" class="date-bounds-hint"></span>
         </div>
+
         <button type="button" class="btn-wa" onclick="copyWaSummaryReport()">
           <i class="fa-brands fa-whatsapp"></i> Copy WA Report
         </button>
@@ -1015,11 +1088,22 @@
           <h3 class="summary-report-title">1. SALES BY RAK BY QTY</h3>
           <div class="summary-controls-inline">
             <label for="topQtyLimit">Tampilkan Rank 1 s/d:</label>
-            <input type="number" id="topQtyLimit" min="1" step="1" value="20" placeholder="Semua" oninput="renderSummaryReports()">
+            <input type="number" id="topQtyLimit" min="1" step="1" value="15" placeholder="Semua" oninput="renderSummaryReports()">
             <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearRankLimit('topQtyLimit')">Semua</button>
           </div>
         </div>
         <div id="salesByRakQtyGrid" class="summary-vertical-matrix"></div>
+
+        <!-- Grafik Batang QTY -->
+        <div class="summary-chart-box">
+          <div class="summary-chart-header">
+            <span><i class="fa-solid fa-chart-column" style="color:#059669;"></i> Grafik Batang — Sales By Rak by QTY</span>
+            <span id="qtyChartSubtitle" style="font-size:11px; color:#64748b;"></span>
+          </div>
+          <div id="qtyChartWrap" class="summary-chart-canvas-wrap">
+            <canvas id="salesByRakQtyChart"></canvas>
+          </div>
+        </div>
       </section>
 
       <!-- 2. Sales By Rak by AMOUNT -->
@@ -1028,11 +1112,22 @@
           <h3 class="summary-report-title">2. SALES BY RAK BY AMOUNT</h3>
           <div class="summary-controls-inline">
             <label for="topAmountLimit">Tampilkan Rank 1 s/d:</label>
-            <input type="number" id="topAmountLimit" min="1" step="1" value="20" placeholder="Semua" oninput="renderSummaryReports()">
+            <input type="number" id="topAmountLimit" min="1" step="1" value="15" placeholder="Semua" oninput="renderSummaryReports()">
             <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearRankLimit('topAmountLimit')">Semua</button>
           </div>
         </div>
         <div id="salesByRakAmountGrid" class="summary-vertical-matrix"></div>
+
+        <!-- Grafik Batang AMOUNT -->
+        <div class="summary-chart-box">
+          <div class="summary-chart-header">
+            <span><i class="fa-solid fa-chart-column" style="color:#0284c7;"></i> Grafik Batang — Sales By Rak by AMOUNT</span>
+            <span id="amountChartSubtitle" style="font-size:11px; color:#64748b;"></span>
+          </div>
+          <div id="amountChartWrap" class="summary-chart-canvas-wrap">
+            <canvas id="salesByRakAmountChart"></canvas>
+          </div>
+        </div>
       </section>
 
       <!-- 3. Sales By GONDOLA / WALL -->
@@ -1054,7 +1149,7 @@
             </select>
 
             <label for="topGondolaWallLimit">Tampilkan Rank 1 s/d:</label>
-            <input type="number" id="topGondolaWallLimit" min="1" step="1" value="20" placeholder="Semua" oninput="renderSummaryReports()">
+            <input type="number" id="topGondolaWallLimit" min="1" step="1" value="15" placeholder="Semua" oninput="renderSummaryReports()">
             <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearRankLimit('topGondolaWallLimit')">Semua</button>
           </div>
         </div>
@@ -1173,6 +1268,33 @@
     let zoomFactor = 1;
     let currentGridMeta = { maxRow: 0, maxCol: 0 };
     let lastWaReportText = '';
+    let qtyBarChartInstance = null;
+    let amountBarChartInstance = null;
+
+    // Palet warna-warni cerah & kontras untuk setiap kotak matriks
+    const MATRIX_CARD_PALETTES = [
+      { bg: '#eff6ff', border: '#93c5fd', accent: '#2563eb' }, // Biru Langit
+      { bg: '#ecfdf5', border: '#6ee7b7', accent: '#059669' }, // Hijau Emerald
+      { bg: '#fffbeb', border: '#fcd34d', accent: '#d97706' }, // Kuning Amber
+      { bg: '#fdf2f8', border: '#f9a8d4', accent: '#db2777' }, // Pink Rose
+      { bg: '#f5f3ff', border: '#c4b5fd', accent: '#7c3aed' }, // Ungu Violet
+      { bg: '#ecfeff', border: '#67e8f9', accent: '#0891b2' }, // Cyan
+      { bg: '#fff7ed', border: '#fdba74', accent: '#ea580c' }, // Oranye
+      { bg: '#f0fdf4', border: '#86efac', accent: '#16a34a' }, // Hijau Daun
+      { bg: '#fef2f2', border: '#fca5a5', accent: '#dc2626' }, // Merah Lembut
+      { bg: '#eef2ff', border: '#a5b4fc', accent: '#4f46e5' }  // Indigo
+    ];
+
+    function getRandomPaletteForKey(keyStr) {
+      const str = String(keyStr || '');
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      const idx = Math.abs(hash + Math.floor(Math.random() * 3)) % MATRIX_CARD_PALETTES.length;
+      return MATRIX_CARD_PALETTES[idx];
+    }
 
     const BASE_CELL_W = 28;
     const BASE_CELL_H = 32;
@@ -1215,7 +1337,7 @@
         summaryContainer.style.display = 'flex';
         if (legendSection) legendSection.style.display = 'none';
         renderSummaryReports();
-        document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Executive Sales Report & Gondola/Wall)';
+        document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Sheet SALES & Grafik Performa Rak)';
       } else {
         if (mapWrapper) mapWrapper.classList.remove('summary-light-mode');
         summaryContainer.style.display = 'none';
@@ -1324,26 +1446,55 @@
 
       document.getElementById('floorMap').innerHTML = '';
       const loader = document.getElementById('loader');
-      loader.style.display = 'block';
-      loader.textContent = 'Memuat denah toko terpilih...';
+      if (activeNavMode !== 'SUMMARY') {
+        loader.style.display = 'block';
+        loader.textContent = 'Memuat denah toko terpilih...';
+      }
+      loadMapData();
+    }
+
+    function applySalesDateRange() {
+      const startVal = document.getElementById('salesStartDate').value;
+      const endVal = document.getElementById('salesEndDate').value;
+      if (startVal && endVal && startVal > endVal) {
+        showToast('Tanggal Start tidak boleh lebih besar dari Tanggal End');
+        return;
+      }
+      loadMapData();
+    }
+
+    function resetSalesDateRange() {
+      document.getElementById('salesStartDate').value = '';
+      document.getElementById('salesEndDate').value = '';
       loadMapData();
     }
 
     async function loadMapData(isAutoSync = false) {
+      const startDate = document.getElementById('salesStartDate')?.value || '';
+      const endDate = document.getElementById('salesEndDate')?.value || '';
+
       if (!isAutoSync) {
         document.getElementById('syncStatus').textContent = 'Menyinkronkan data dari Google Sheets...';
       }
 
       try {
-        const url = `${GAS_WEB_APP_URL}?action=getMatrix&sheetId=${encodeURIComponent(currentSheetId)}`;
+        const queryParams = new URLSearchParams({
+          action: 'getMatrix',
+          sheetId: currentSheetId,
+          startDate: startDate,
+          endDate: endDate
+        });
+        const url = `${GAS_WEB_APP_URL}?${queryParams.toString()}`;
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
 
         const res = await response.json();
         renderMatrix(res);
       } catch (err) {
-        document.getElementById('loader').style.display = 'block';
-        document.getElementById('loader').textContent = 'Gagal memuat data: ' + err.message;
+        if (activeNavMode !== 'SUMMARY') {
+          document.getElementById('loader').style.display = 'block';
+          document.getElementById('loader').textContent = 'Gagal memuat data: ' + err.message;
+        }
         document.getElementById('syncStatus').textContent = 'Koneksi terputus';
       }
     }
@@ -1423,9 +1574,95 @@
       `;
     }
 
+    function renderHorizontalBarChart(canvasId, wrapId, subtitleId, existingChart, slicedEntries, valueKey, datasetLabel, isCurrency) {
+      const canvas = document.getElementById(canvasId);
+      const wrap = document.getElementById(wrapId);
+      const subEl = document.getElementById(subtitleId);
+      if (!canvas || !wrap) return existingChart;
+
+      if (existingChart) {
+        existingChart.destroy();
+      }
+
+      if (subEl) {
+        subEl.textContent = slicedEntries.length > 0
+          ? `Menampilkan ${slicedEntries.length} rak teratas`
+          : 'Tidak ada data';
+      }
+
+      const dynamicHeight = Math.max(220, Math.min(720, slicedEntries.length * 28 + 60));
+      wrap.style.height = `${dynamicHeight}px`;
+
+      if (typeof Chart === 'undefined' || slicedEntries.length === 0) {
+        return null;
+      }
+
+      const labels = slicedEntries.map((r, i) => `#${i + 1} ${r.id}`);
+      const values = slicedEntries.map(r => Number(r[valueKey] || 0));
+      const barColors = slicedEntries.map(r => getRandomPaletteForKey(r.id).accent);
+
+      const ctx = canvas.getContext('2d');
+      return new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: datasetLabel,
+            data: values,
+            backgroundColor: barColors,
+            borderRadius: 5,
+            barThickness: 16
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const val = context.parsed.x || 0;
+                  return isCurrency
+                    ? ` ${formatRupiah(val)}`
+                    : ` ${Number(val).toLocaleString('id-ID')} Pcs`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#e2e8f0' },
+              ticks: {
+                color: '#475569',
+                font: { size: 11, weight: '600' },
+                callback: function(value) {
+                  if (isCurrency) {
+                    if (value >= 1000000) return 'Rp ' + (value / 1000000).toFixed(1) + 'jt';
+                    if (value >= 1000) return 'Rp ' + (value / 1000).toFixed(0) + 'rb';
+                    return 'Rp ' + value;
+                  }
+                  return Number(value).toLocaleString('id-ID');
+                }
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: '#0f172a',
+                font: { size: 11, weight: '700' }
+              }
+            }
+          }
+        }
+      });
+    }
+
     function renderRakRankingGrid(containerId, itemsList, sortKey, limitVal) {
       const grid = document.getElementById(containerId);
-      if (!grid) return;
+      if (!grid) return [];
 
       const totalPool = itemsList.reduce((sum, entry) => sum + Number(entry[sortKey] || 0), 0);
 
@@ -1438,8 +1675,8 @@
       const sliced = (limitVal && limitVal > 0) ? sorted.slice(0, limitVal) : sorted;
 
       if (sliced.length === 0) {
-        grid.innerHTML = `<div class="summary-empty">Tidak ada data rak yang sesuai filter.</div>`;
-        return;
+        grid.innerHTML = `<div class="summary-empty">Tidak ada data rak yang sesuai filter / rentang tanggal.</div>`;
+        return [];
       }
 
       grid.innerHTML = '';
@@ -1448,9 +1685,13 @@
         rowEl.className = 'summary-row-item clickable';
         rowEl.onclick = () => openModal(entry.rawItem, 'SALES');
 
+        const palette = getRandomPaletteForKey(entry.id + '_' + idx);
+        rowEl.style.setProperty('--card-bg', palette.bg);
+        rowEl.style.setProperty('--card-border', palette.border);
+        rowEl.style.setProperty('--card-accent', palette.accent);
+
         const shareVal = totalPool > 0 ? Math.min(100, (Number(entry[sortKey] || 0) / totalPool) * 100) : 0;
         const shareLabel = `${shareVal.toFixed(1)}%`;
-        const fillClass = sortKey === 'salesQty' ? 'summary-progress-fill qty-fill' : 'summary-progress-fill';
 
         rowEl.innerHTML = `
           <div class="summary-row-main">
@@ -1462,13 +1703,15 @@
           </div>
           <div class="summary-share-row">
             <div class="summary-progress-track">
-              <div class="${fillClass}" style="width: ${shareVal.toFixed(1)}%;"></div>
+              <div class="summary-progress-fill" style="width: ${shareVal.toFixed(1)}%;"></div>
             </div>
             <span class="summary-share-text">${shareLabel}</span>
           </div>
         `;
         grid.appendChild(rowEl);
       });
+
+      return sliced;
     }
 
     function extractGondolaWallKey(upperId, mode) {
@@ -1519,7 +1762,7 @@
           <td class="text-right">${Number(sub.salesQty).toLocaleString('id-ID')} Pcs</td>
           <td class="text-right"><strong>${formatRupiah(sub.salesAmount)}</strong></td>
           <td class="text-center">
-            <button type="button" class="btn-mini-action" onclick="locateRackOnFloorMap('${sub.id}')">📍 Denah</button>
+            <button type="button" class="btn-mini-action" onclick="event.stopPropagation(); locateRackOnFloorMap('${sub.id}')">📍 Denah</button>
           </td>
         `;
         tr.style.cursor = 'pointer';
@@ -1602,9 +1845,14 @@
         rowEl.className = 'summary-row-item clickable';
         rowEl.onclick = () => openSubRackModal(grp.key, modeLabel, grp.subRacks, grp.salesQty, grp.salesAmount);
 
+        const palette = getRandomPaletteForKey(grp.key + '_' + idx);
+        rowEl.style.setProperty('--card-bg', palette.bg);
+        rowEl.style.setProperty('--card-border', palette.border);
+        rowEl.style.setProperty('--card-accent', palette.accent);
+
         const shareVal = totalGroupAmount > 0 ? Math.min(100, (grp.salesAmount / totalGroupAmount) * 100) : 0;
         const subBadge = grp.rackCount > 1
-          ? ` <span style="font-size:10px; color:#64748b; font-weight:700;">(${grp.rackCount} rak)</span>`
+          ? ` <span style="font-size:10px; color:#475569; font-weight:700;">(${grp.rackCount} rak)</span>`
           : '';
 
         rowEl.innerHTML = `
@@ -1650,6 +1898,12 @@
 
     function buildWaSummaryText(rackEntries) {
       const storeLabel = document.getElementById('storeSelector')?.options[document.getElementById('storeSelector')?.selectedIndex]?.text || 'STORE';
+      const startVal = document.getElementById('salesStartDate')?.value || '';
+      const endVal = document.getElementById('salesEndDate')?.value || '';
+      const periodLine = (startVal || endVal)
+        ? `Periode: *${startVal || 'Awal'} s/d ${endVal || 'Akhir'}*`
+        : 'Periode: *Semua Tanggal*';
+
       const totalAmt = rackEntries.reduce((s, r) => s + r.salesAmount, 0);
       const totalQty = rackEntries.reduce((s, r) => s + r.salesQty, 0);
 
@@ -1658,6 +1912,7 @@
 
       const lines = [
         `*SUMMARY SALES REPORT - ${storeLabel}*`,
+        periodLine,
         `Total Amount: *${formatRupiah(totalAmt)}*`,
         `Total QTY: *${Number(totalQty).toLocaleString('id-ID')} Pcs*`,
         '',
@@ -1724,8 +1979,31 @@
       const qtyLimitRaw = parseInt(document.getElementById('topQtyLimit').value, 10);
       const amountLimitRaw = parseInt(document.getElementById('topAmountLimit').value, 10);
 
-      renderRakRankingGrid('salesByRakQtyGrid', rackEntries, 'salesQty', isNaN(qtyLimitRaw) ? 0 : qtyLimitRaw);
-      renderRakRankingGrid('salesByRakAmountGrid', rackEntries, 'salesAmount', isNaN(amountLimitRaw) ? 0 : amountLimitRaw);
+      const slicedQty = renderRakRankingGrid('salesByRakQtyGrid', rackEntries, 'salesQty', isNaN(qtyLimitRaw) ? 0 : qtyLimitRaw);
+      const slicedAmount = renderRakRankingGrid('salesByRakAmountGrid', rackEntries, 'salesAmount', isNaN(amountLimitRaw) ? 0 : amountLimitRaw);
+
+      qtyBarChartInstance = renderHorizontalBarChart(
+        'salesByRakQtyChart',
+        'qtyChartWrap',
+        'qtyChartSubtitle',
+        qtyBarChartInstance,
+        slicedQty,
+        'salesQty',
+        'Sales QTY (Pcs)',
+        false
+      );
+
+      amountBarChartInstance = renderHorizontalBarChart(
+        'salesByRakAmountChart',
+        'amountChartWrap',
+        'amountChartSubtitle',
+        amountBarChartInstance,
+        slicedAmount,
+        'salesAmount',
+        'Sales Amount (Rp)',
+        true
+      );
+
       renderGondolaWallGrid();
     }
 
@@ -1749,10 +2027,30 @@
 
       updateHeaderStoreName(currentSheetId || res.activeSheetId);
 
+      // Tampilkan info batas tanggal dari sheet SALES
+      if (res.dateBounds) {
+        const hintEl = document.getElementById('dateBoundsHint');
+        const startInput = document.getElementById('salesStartDate');
+        const endInput = document.getElementById('salesEndDate');
+        if (res.dateBounds.minDate) {
+          startInput.min = res.dateBounds.minDate;
+          endInput.min = res.dateBounds.minDate;
+        }
+        if (res.dateBounds.maxDate) {
+          startInput.max = res.dateBounds.maxDate;
+          endInput.max = res.dateBounds.maxDate;
+        }
+        if (hintEl && (res.dateBounds.minDate || res.dateBounds.maxDate)) {
+          hintEl.textContent = `(Data SALES: ${res.dateBounds.minDate || '-'} s/d ${res.dateBounds.maxDate || '-'})`;
+        }
+      }
+
       const loader = document.getElementById('loader');
       if (res.error) {
-        loader.style.display = 'block';
-        loader.textContent = res.error;
+        if (activeNavMode !== 'SUMMARY') {
+          loader.style.display = 'block';
+          loader.textContent = res.error;
+        }
         document.getElementById('syncStatus').textContent = 'Gagal memuat denah';
         return;
       }
@@ -1783,6 +2081,8 @@
       catCounts['OTHER'] = 0;
 
       allItems.forEach(item => {
+        if (item.unmapped) return;
+
         const el = document.createElement('div');
         const rackIdUpper = String(item.id || '').toUpperCase();
         el.dataset.id = rackIdUpper;
