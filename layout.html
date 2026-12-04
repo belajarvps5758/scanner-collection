@@ -245,6 +245,8 @@
     button.btn-secondary { background: #334155; }
     button.btn-secondary:hover { background: #475569; }
     button.btn-active-toggle { background: #0f766e; border: 1px solid #2dd4bf; }
+    button.btn-wa { background: #15803d; color: #f0fdf4; }
+    button.btn-wa:hover { background: #166534; }
 
     button.btn-menu {
       background: #1e293b;
@@ -284,7 +286,7 @@
       padding: 20px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
-      max-height: 62vh;
+      max-height: 70vh;
       position: relative;
     }
 
@@ -292,7 +294,75 @@
     .summary-container {
       display: none;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
+    }
+
+    .summary-top-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .summary-badge-note {
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-badge-note strong {
+      color: #38bdf8;
+    }
+
+    /* KPI Executive Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: #0f172a;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #94a3b8;
+    }
+
+    .kpi-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .kpi-value.gold { color: #facc15; }
+    .kpi-value.emerald { color: #34d399; }
+    .kpi-value.cyan { color: #38bdf8; }
+    .kpi-value.amber { color: #fbbf24; }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .summary-report-card {
@@ -355,10 +425,9 @@
     }
 
     .summary-row-item {
-      display: grid;
-      grid-template-columns: 40px minmax(68px, 1.15fr) minmax(60px, 0.85fr) minmax(85px, 1.15fr);
-      align-items: center;
-      gap: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
       width: 100%;
       background: #111827;
       border: 1px solid #334155;
@@ -374,6 +443,14 @@
     .summary-row-item.clickable:hover {
       border-color: #38bdf8;
       background: #162033;
+    }
+
+    .summary-row-main {
+      display: grid;
+      grid-template-columns: 38px minmax(62px, 1.1fr) minmax(56px, 0.85fr) minmax(78px, 1.1fr) auto;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
     }
 
     .summary-row-rank {
@@ -413,6 +490,55 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .btn-locate-rack {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-locate-rack:hover {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .summary-share-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-progress-track {
+      flex: 1;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .summary-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 999px;
+    }
+
+    .summary-progress-fill.qty-fill {
+      background: linear-gradient(90deg, #059669, #34d399);
+    }
+
+    .summary-share-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      min-width: 42px;
+      text-align: right;
     }
 
     @media (max-width: 900px) {
@@ -572,7 +698,7 @@
       border: 1px solid #334155;
       border-radius: 12px;
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       max-height: 85vh;
       display: flex;
       flex-direction: column;
@@ -601,7 +727,7 @@
 
     .sku-table-container {
       margin-top: 10px;
-      max-height: 240px;
+      max-height: 250px;
       overflow-y: auto;
       border: 1px solid #334155;
       border-radius: 6px;
@@ -635,6 +761,17 @@
       background-color: rgba(56, 189, 248, 0.08);
     }
 
+    .btn-mini-action {
+      background: #0284c7;
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .btn-mini-action:hover { background: #0369a1; }
+
     .text-right { text-align: right; }
     .text-center { text-align: center; }
 
@@ -650,6 +787,22 @@
       padding: 40px;
       color: #38bdf8;
       font-weight: 600;
+    }
+
+    .toast-notice {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #22c55e;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      display: none;
     }
   </style>
 </head>
@@ -746,6 +899,20 @@
 
     <!-- Konten Laporan SUMMARY -->
     <div id="summaryContainer" class="summary-container">
+      <!-- Toolbar Aksi SUMMARY -->
+      <div class="summary-top-toolbar">
+        <div class="summary-badge-note">
+          <i class="fa-solid fa-chart-line text-cyan-400"></i>
+          <span>Executive Summary mengikuti filter aktif &amp; klik <strong>📍 Denah</strong> untuk menyorot rak.</span>
+        </div>
+        <button type="button" class="btn-wa" onclick="copyWaSummaryReport()">
+          <i class="fa-brands fa-whatsapp"></i> Copy WA Report
+        </button>
+      </div>
+
+      <!-- KPI Executive Strip -->
+      <div id="summaryKpiStrip" class="kpi-strip"></div>
+
       <!-- 1. Sales By Rak by QTY -->
       <section class="summary-report-card">
         <div class="summary-report-header">
@@ -866,6 +1033,34 @@
     </div>
   </div>
 
+  <!-- Modal Rincian Sub-Rak (Bagian 3 Gondola / Wall) -->
+  <div id="subRackModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="subRackModalTitle">Rincian Sub-Rak</h3>
+      <div id="subRackModalStats" class="modal-stats"></div>
+
+      <div class="sku-table-container">
+        <table class="sku-table">
+          <thead>
+            <tr>
+              <th>Kode Rak</th>
+              <th class="text-right">SALES QTY</th>
+              <th class="text-right">SALES AMOUNT</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="subRackTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeSubRackModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastNotice" class="toast-notice"></div>
+
   <script>
     // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyizui7U_v1AyEC1WkkapJXLyZdNjQt_Zty8UiaMvkSefpKXHDJOP3bQaqTiZ0EDpPw0Q/exec';
@@ -881,11 +1076,23 @@
     let autoSyncEnabled = true;
     let zoomFactor = 1;
     let currentGridMeta = { maxRow: 0, maxCol: 0 };
+    let lastWaReportText = '';
 
     const BASE_CELL_W = 28;
     const BASE_CELL_H = 32;
     const BASE_GAP = 2;
     const categoryColors = ['#38bdf8', '#a855f7', '#ec4899', '#f97316', '#84cc16', '#14b8a6', '#6366f1', '#eab308'];
+
+    function showToast(message) {
+      const toast = document.getElementById('toastNotice');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2800);
+    }
 
     function toggleSidebar() {
       document.getElementById('sidebarDrawer').classList.toggle('open');
@@ -910,7 +1117,7 @@
         summaryContainer.style.display = 'flex';
         if (legendSection) legendSection.style.display = 'none';
         renderSummaryReports();
-        document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Report Sales By Rak & Gondola/Wall)';
+        document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Executive Sales Report & Gondola/Wall)';
       } else {
         summaryContainer.style.display = 'none';
         if (legendSection) legendSection.style.display = 'flex';
@@ -922,6 +1129,29 @@
         const detailMode = activeNavMode === 'SUMMARY' ? 'SALES' : activeNavMode;
         renderModalHeaderAndTable(selectedRackItem, detailMode);
       }
+    }
+
+    function locateRackOnFloorMap(rackId) {
+      if (!rackId) return;
+      closeSubRackModal();
+      closeModal();
+
+      document.getElementById('searchInput').value = rackId;
+      document.getElementById('statusFilter').value = 'ALL';
+      document.getElementById('categoryFilter').value = 'ALL';
+
+      setActiveNav('SALES');
+
+      setTimeout(() => {
+        const upperId = String(rackId).toUpperCase();
+        const targetEl = document.querySelector(`.rack[data-id="${CSS.escape(upperId)}"]`);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          showToast(`Lokasi rak ${rackId} disorot pada denah SALES`);
+        } else {
+          showToast(`Rak ${rackId} tidak ditemukan pada denah visual`);
+        }
+      }, 60);
     }
 
     function toggleAutoSync() {
@@ -970,6 +1200,12 @@
 
     function formatRupiah(angka) {
       return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function formatPct(val, total) {
+      if (!total || total <= 0) return '0.0%';
+      const pct = (Number(val || 0) / Number(total)) * 100;
+      return `${pct.toFixed(1)}%`;
     }
 
     function updateHeaderStoreName(sheetId) {
@@ -1038,13 +1274,61 @@
       const salesAmount = (item.totalSalesAmount !== undefined)
         ? Number(item.totalSalesAmount || 0)
         : skuList.reduce((sum, s) => sum + Number(s.salesAmount || 0), 0);
+      const stockQty = (item.totalStock !== undefined)
+        ? Number(item.totalStock || 0)
+        : skuList.reduce((sum, s) => sum + Number(s.stock || 0), 0);
+      const stockValue = (item.totalValue !== undefined)
+        ? Number(item.totalValue || 0)
+        : skuList.reduce((sum, s) => sum + (Number(s.stock || 0) * Number(s.harga || 0)), 0);
 
-      return { salesQty, salesAmount };
+      return { salesQty, salesAmount, stockQty, stockValue };
+    }
+
+    function renderSummaryKpiStrip(rackEntries) {
+      const strip = document.getElementById('summaryKpiStrip');
+      if (!strip) return;
+
+      const totalSalesAmount = rackEntries.reduce((acc, r) => acc + r.salesAmount, 0);
+      const totalSalesQty = rackEntries.reduce((acc, r) => acc + r.salesQty, 0);
+      const totalStockValue = rackEntries.reduce((acc, r) => acc + r.stockValue, 0);
+      const totalStockQty = rackEntries.reduce((acc, r) => acc + r.stockQty, 0);
+
+      const topAmountRack = [...rackEntries].sort((a, b) => b.salesAmount - a.salesAmount)[0];
+      const topQtyRack = [...rackEntries].sort((a, b) => b.salesQty - a.salesQty)[0];
+      const zeroSalesWithStockCount = rackEntries.filter(r => r.salesAmount <= 0 && r.salesQty <= 0 && r.stockQty > 0).length;
+
+      const topAmtShare = topAmountRack ? formatPct(topAmountRack.salesAmount, totalSalesAmount) : '0.0%';
+      const topQtyShare = topQtyRack ? formatPct(topQtyRack.salesQty, totalSalesQty) : '0.0%';
+
+      strip.innerHTML = `
+        <div class="kpi-card">
+          <span class="kpi-label">Total Sales Amount</span>
+          <span class="kpi-value gold">${formatRupiah(totalSalesAmount)}</span>
+          <span class="kpi-sub">${rackEntries.length} rak aktif difilter</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Sales QTY</span>
+          <span class="kpi-value emerald">${Number(totalSalesQty).toLocaleString('id-ID')} Pcs</span>
+          <span class="kpi-sub">Top QTY: ${topQtyRack ? `${topQtyRack.id} (${topQtyShare})` : '-'}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Top Rak (Amount)</span>
+          <span class="kpi-value cyan">${topAmountRack ? topAmountRack.id : '-'}</span>
+          <span class="kpi-sub">${topAmountRack ? `${formatRupiah(topAmountRack.salesAmount)} (${topAmtShare})` : 'Belum ada data'}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Stock Value &amp; Zero Sales</span>
+          <span class="kpi-value amber">${zeroSalesWithStockCount} Rak</span>
+          <span class="kpi-sub">Stok: ${Number(totalStockQty).toLocaleString('id-ID')} Pcs (${formatRupiah(totalStockValue)})</span>
+        </div>
+      `;
     }
 
     function renderRakRankingGrid(containerId, itemsList, sortKey, limitVal) {
       const grid = document.getElementById(containerId);
       if (!grid) return;
+
+      const totalPool = itemsList.reduce((sum, entry) => sum + Number(entry[sortKey] || 0), 0);
 
       const sorted = [...itemsList].sort((a, b) => {
         const diff = b[sortKey] - a[sortKey];
@@ -1065,11 +1349,24 @@
         rowEl.className = 'summary-row-item clickable';
         rowEl.onclick = () => openModal(entry.rawItem, 'SALES');
 
+        const shareVal = totalPool > 0 ? Math.min(100, (Number(entry[sortKey] || 0) / totalPool) * 100) : 0;
+        const shareLabel = `${shareVal.toFixed(1)}%`;
+        const fillClass = sortKey === 'salesQty' ? 'summary-progress-fill qty-fill' : 'summary-progress-fill';
+
         rowEl.innerHTML = `
-          <span class="summary-row-rank">#${idx + 1}</span>
-          <span class="summary-row-name">${entry.id}</span>
-          <span class="summary-row-qty">${Number(entry.salesQty).toLocaleString('id-ID')} Pcs</span>
-          <span class="summary-row-amount">${formatRupiah(entry.salesAmount)}</span>
+          <div class="summary-row-main">
+            <span class="summary-row-rank">#${idx + 1}</span>
+            <span class="summary-row-name">${entry.id}</span>
+            <span class="summary-row-qty">${Number(entry.salesQty).toLocaleString('id-ID')} Pcs</span>
+            <span class="summary-row-amount">${formatRupiah(entry.salesAmount)}</span>
+            <button type="button" class="btn-locate-rack" title="Lihat ${entry.id} di Denah" onclick="event.stopPropagation(); locateRackOnFloorMap('${entry.id}')">📍 Denah</button>
+          </div>
+          <div class="summary-share-row">
+            <div class="summary-progress-track">
+              <div class="${fillClass}" style="width: ${shareVal.toFixed(1)}%;"></div>
+            </div>
+            <span class="summary-share-text">${shareLabel}</span>
+          </div>
         `;
         grid.appendChild(rowEl);
       });
@@ -1098,6 +1395,48 @@
         default:
           return null;
       }
+    }
+
+    function openSubRackModal(groupKey, modeLabel, subRacks, totalQty, totalAmount) {
+      const modal = document.getElementById('subRackModal');
+      if (!modal) return;
+
+      document.getElementById('subRackModalTitle').textContent = `Rincian Sub-Rak: ${groupKey}`;
+      document.getElementById('subRackModalStats').innerHTML = `
+        <div>Kategori: <strong>${modeLabel}</strong></div>
+        <div>Jumlah Rak: <strong>${subRacks.length}</strong> Rak</div>
+        <div>Total QTY: <strong>${Number(totalQty).toLocaleString('id-ID')}</strong> Pcs</div>
+        <div>Total AMOUNT: <strong>${formatRupiah(totalAmount)}</strong></div>
+      `;
+
+      const tbody = document.getElementById('subRackTableBody');
+      tbody.innerHTML = '';
+
+      const sortedSubs = [...subRacks].sort((a, b) => b.salesAmount - a.salesAmount);
+      sortedSubs.forEach(sub => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${sub.id}</strong></td>
+          <td class="text-right">${Number(sub.salesQty).toLocaleString('id-ID')} Pcs</td>
+          <td class="text-right"><strong>${formatRupiah(sub.salesAmount)}</strong></td>
+          <td class="text-center">
+            <button type="button" class="btn-mini-action" onclick="locateRackOnFloorMap('${sub.id}')">📍 Denah</button>
+          </td>
+        `;
+        tr.style.cursor = 'pointer';
+        tr.onclick = () => {
+          closeSubRackModal();
+          openModal(sub.rawItem, 'SALES');
+        };
+        tbody.appendChild(tr);
+      });
+
+      modal.style.display = 'flex';
+    }
+
+    function closeSubRackModal() {
+      const modal = document.getElementById('subRackModal');
+      if (modal) modal.style.display = 'none';
     }
 
     function renderGondolaWallGrid() {
@@ -1130,17 +1469,18 @@
             rackCount: 0,
             salesQty: 0,
             salesAmount: 0,
-            singleItem: null
+            subRacks: []
           };
         }
         groupsMap[groupKey].rackCount += 1;
         groupsMap[groupKey].salesQty += salesQty;
         groupsMap[groupKey].salesAmount += salesAmount;
-        if (groupsMap[groupKey].rackCount === 1) {
-          groupsMap[groupKey].singleItem = item;
-        } else {
-          groupsMap[groupKey].singleItem = null;
-        }
+        groupsMap[groupKey].subRacks.push({
+          id: item.id,
+          salesQty,
+          salesAmount,
+          rawItem: item
+        });
       });
 
       const rankedGroups = Object.values(groupsMap).sort((a, b) => {
@@ -1149,6 +1489,7 @@
         return a.key.localeCompare(b.key);
       });
 
+      const totalGroupAmount = rankedGroups.reduce((sum, g) => sum + g.salesAmount, 0);
       const sliced = (limitVal > 0) ? rankedGroups.slice(0, limitVal) : rankedGroups;
 
       if (sliced.length === 0) {
@@ -1159,24 +1500,99 @@
       grid.innerHTML = '';
       sliced.forEach((grp, idx) => {
         const rowEl = document.createElement('div');
-        const isSingleRack = Boolean(grp.singleItem);
-        rowEl.className = isSingleRack ? 'summary-row-item clickable' : 'summary-row-item';
-        if (isSingleRack) {
-          rowEl.onclick = () => openModal(grp.singleItem, 'SALES');
-        }
+        rowEl.className = 'summary-row-item clickable';
+        rowEl.onclick = () => openSubRackModal(grp.key, modeLabel, grp.subRacks, grp.salesQty, grp.salesAmount);
 
+        const shareVal = totalGroupAmount > 0 ? Math.min(100, (grp.salesAmount / totalGroupAmount) * 100) : 0;
         const subBadge = grp.rackCount > 1
           ? ` <span style="font-size:10px; color:#94a3b8; font-weight:600;">(${grp.rackCount} rak)</span>`
           : '';
 
+        const locateBtnHtml = grp.rackCount === 1
+          ? `<button type="button" class="btn-locate-rack" title="Lihat ${grp.subRacks[0].id} di Denah" onclick="event.stopPropagation(); locateRackOnFloorMap('${grp.subRacks[0].id}')">📍 Denah</button>`
+          : `<button type="button" class="btn-locate-rack" title="Lihat Rincian ${grp.rackCount} Sub-Rak" onclick="event.stopPropagation(); openSubRackModal('${grp.key}', '${modeLabel.replace(/'/g, "\\'")}', ${JSON.stringify(grp.subRacks.map(s => ({ id: s.id, salesQty: s.salesQty, salesAmount: s.salesAmount }))).replace(/"/g, '&quot;')}, ${grp.salesQty}, ${grp.salesAmount})">🔍 Detail</button>`;
+
+        // Re-bind subRacks cleanly with rawItem reference via closure
         rowEl.innerHTML = `
-          <span class="summary-row-rank">#${idx + 1}</span>
-          <span class="summary-row-name">${grp.key}${subBadge}</span>
-          <span class="summary-row-qty">${Number(grp.salesQty).toLocaleString('id-ID')} Pcs</span>
-          <span class="summary-row-amount">${formatRupiah(grp.salesAmount)}</span>
+          <div class="summary-row-main">
+            <span class="summary-row-rank">#${idx + 1}</span>
+            <span class="summary-row-name">${grp.key}${subBadge}</span>
+            <span class="summary-row-qty">${Number(grp.salesQty).toLocaleString('id-ID')} Pcs</span>
+            <span class="summary-row-amount">${formatRupiah(grp.salesAmount)}</span>
+            <span class="summary-row-action-slot"></span>
+          </div>
+          <div class="summary-share-row">
+            <div class="summary-progress-track">
+              <div class="summary-progress-fill" style="width: ${shareVal.toFixed(1)}%;"></div>
+            </div>
+            <span class="summary-share-text">${shareVal.toFixed(1)}%</span>
+          </div>
         `;
+
+        const actionSlot = rowEl.querySelector('.summary-row-action-slot');
+        const actBtn = document.createElement('button');
+        actBtn.type = 'button';
+        actBtn.className = 'btn-locate-rack';
+        if (grp.rackCount === 1) {
+          actBtn.textContent = '📍 Denah';
+          actBtn.title = `Lihat ${grp.subRacks[0].id} di Denah`;
+          actBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            locateRackOnFloorMap(grp.subRacks[0].id);
+          };
+        } else {
+          actBtn.textContent = `🔍 ${grp.rackCount} Rak`;
+          actBtn.title = `Lihat rincian ${grp.rackCount} sub-rak di ${grp.key}`;
+          actBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            openSubRackModal(grp.key, modeLabel, grp.subRacks, grp.salesQty, grp.salesAmount);
+          };
+        }
+        actionSlot.appendChild(actBtn);
+
         grid.appendChild(rowEl);
       });
+    }
+
+    function buildWaSummaryText(rackEntries) {
+      const storeLabel = document.getElementById('storeSelector')?.options[document.getElementById('storeSelector')?.selectedIndex]?.text || 'STORE';
+      const totalAmt = rackEntries.reduce((s, r) => s + r.salesAmount, 0);
+      const totalQty = rackEntries.reduce((s, r) => s + r.salesQty, 0);
+
+      const topAmt = [...rackEntries].sort((a, b) => b.salesAmount - a.salesAmount).slice(0, 5);
+      const topQty = [...rackEntries].sort((a, b) => b.salesQty - a.salesQty).slice(0, 5);
+
+      const lines = [
+        `*SUMMARY SALES REPORT - ${storeLabel}*`,
+        `Total Amount: *${formatRupiah(totalAmt)}*`,
+        `Total QTY: *${Number(totalQty).toLocaleString('id-ID')} Pcs*`,
+        '',
+        '*Top 5 Rak (Amount):*',
+        ...topAmt.map((r, i) => `${i + 1}. ${r.id} — ${formatRupiah(r.salesAmount)} (${Number(r.salesQty).toLocaleString('id-ID')} Pcs)`),
+        '',
+        '*Top 5 Rak (QTY):*',
+        ...topQty.map((r, i) => `${i + 1}. ${r.id} — ${Number(r.salesQty).toLocaleString('id-ID')} Pcs (${formatRupiah(r.salesAmount)})`)
+      ];
+      return lines.join('\n');
+    }
+
+    async function copyWaSummaryReport() {
+      const text = lastWaReportText || 'Tidak ada data ringkasan untuk disalin.';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast('WA Summary Report berhasil disalin ke clipboard');
+      } catch (err) {
+        showToast('Gagal menyalin laporan WA');
+      }
     }
 
     function renderSummaryReports() {
@@ -1196,15 +1612,20 @@
         const matchCategory = filterCategory === 'ALL' || prefix === filterCategory;
 
         if (matchKeyword && matchStatus && matchCategory) {
-          const { salesQty, salesAmount } = getRackSalesMetrics(item);
+          const { salesQty, salesAmount, stockQty, stockValue } = getRackSalesMetrics(item);
           rackEntries.push({
             id: item.id,
             salesQty,
             salesAmount,
+            stockQty,
+            stockValue,
             rawItem: item
           });
         }
       });
+
+      renderSummaryKpiStrip(rackEntries);
+      lastWaReportText = buildWaSummaryText(rackEntries);
 
       const qtyLimitRaw = parseInt(document.getElementById('topQtyLimit').value, 10);
       const amountLimitRaw = parseInt(document.getElementById('topAmountLimit').value, 10);
