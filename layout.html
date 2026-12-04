@@ -374,7 +374,7 @@
     /* KPI Executive Strip (Tema Report Cerah) */
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
     }
 
@@ -393,6 +393,8 @@
     .kpi-card:nth-child(2) { border-top-color: #059669; }
     .kpi-card:nth-child(3) { border-top-color: #0369a1; }
     .kpi-card:nth-child(4) { border-top-color: #d97706; }
+    .kpi-card:nth-child(5) { border-top-color: #7c3aed; }
+    .kpi-card:nth-child(6) { border-top-color: #db2777; }
 
     .kpi-card.clickable-kpi {
       cursor: pointer;
@@ -441,6 +443,8 @@
     .kpi-value.emerald { color: #047857; }
     .kpi-value.cyan { color: #0369a1; }
     .kpi-value.amber { color: #b45309; }
+    .kpi-value.violet { color: #6d28d9; }
+    .kpi-value.rose { color: #be185d; }
 
     .kpi-sub {
       font-size: 11px;
@@ -1322,6 +1326,7 @@
     let allItems = [];
     let setupCategories = [];
     let storeList = [];
+    let serverSalesSummary = null;
     let selectedRackId = null;
     let selectedRackItem = null;
     let currentStoreKey = '';
@@ -1489,6 +1494,13 @@
       return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
     }
 
+    function formatDecimal(angka, decimals = 2) {
+      return Number(angka || 0).toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
     function formatPct(val, total) {
       if (!total || total <= 0) return '0.0%';
       const pct = (Number(val || 0) / Number(total)) * 100;
@@ -1598,18 +1610,34 @@
       const stockValue = (item.totalValue !== undefined)
         ? Number(item.totalValue || 0)
         : skuList.reduce((sum, s) => sum + (Number(s.stock || 0) * Number(s.harga || 0)), 0);
+      const totalTransactions = Number(item.totalTransactions || 0);
+      const upt = (item.upt !== undefined)
+        ? Number(item.upt || 0)
+        : (totalTransactions > 0 ? salesQty / totalTransactions : 0);
+      const atv = (item.atv !== undefined)
+        ? Number(item.atv || 0)
+        : (totalTransactions > 0 ? salesAmount / totalTransactions : 0);
 
-      return { salesQty, salesAmount, stockQty, stockValue };
+      return { salesQty, salesAmount, stockQty, stockValue, totalTransactions, upt, atv };
     }
 
-    function renderSummaryKpiStrip(rackEntries) {
+    function renderSummaryKpiStrip(rackEntries, isFiltered) {
       const strip = document.getElementById('summaryKpiStrip');
       if (!strip) return;
 
-      const totalSalesAmount = rackEntries.reduce((acc, r) => acc + r.salesAmount, 0);
-      const totalSalesQty = rackEntries.reduce((acc, r) => acc + r.salesQty, 0);
+      const filteredSalesAmount = rackEntries.reduce((acc, r) => acc + r.salesAmount, 0);
+      const filteredSalesQty = rackEntries.reduce((acc, r) => acc + r.salesQty, 0);
       const totalStockValue = rackEntries.reduce((acc, r) => acc + r.stockValue, 0);
       const totalStockQty = rackEntries.reduce((acc, r) => acc + r.stockQty, 0);
+
+      // Gunakan total transaksi & penjualan sheet SALES yang dihitung server jika tersedia
+      const hasServerTx = serverSalesSummary && typeof serverSalesSummary.totalTransactions === 'number';
+      const totalTx = hasServerTx ? Number(serverSalesSummary.totalTransactions || 0) : 0;
+      const baseQtyForUpt = (!isFiltered && hasServerTx) ? Number(serverSalesSummary.totalSalesQty || 0) : filteredSalesQty;
+      const baseAmtForAtv = (!isFiltered && hasServerTx) ? Number(serverSalesSummary.totalSalesAmount || 0) : filteredSalesAmount;
+
+      const uptValue = totalTx > 0 ? (baseQtyForUpt / totalTx) : 0;
+      const atvValue = totalTx > 0 ? (baseAmtForAtv / totalTx) : 0;
 
       const zeroSalesEntries = rackEntries
         .filter(r => r.salesAmount <= 0 && r.salesQty <= 0 && r.stockQty > 0)
@@ -1621,18 +1649,18 @@
       const topAmountRack = [...rackEntries].sort((a, b) => b.salesAmount - a.salesAmount)[0];
       const topQtyRack = [...rackEntries].sort((a, b) => b.salesQty - a.salesQty)[0];
 
-      const topAmtShare = topAmountRack ? formatPct(topAmountRack.salesAmount, totalSalesAmount) : '0.0%';
-      const topQtyShare = topQtyRack ? formatPct(topQtyRack.salesQty, totalSalesQty) : '0.0%';
+      const topAmtShare = topAmountRack ? formatPct(topAmountRack.salesAmount, filteredSalesAmount) : '0.0%';
+      const topQtyShare = topQtyRack ? formatPct(topQtyRack.salesQty, filteredSalesQty) : '0.0%';
 
       strip.innerHTML = `
         <div class="kpi-card">
           <span class="kpi-label">Total Sales Amount</span>
-          <span class="kpi-value gold">${formatRupiah(totalSalesAmount)}</span>
+          <span class="kpi-value gold">${formatRupiah(filteredSalesAmount)}</span>
           <span class="kpi-sub">${rackEntries.length} rak aktif difilter</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Total Sales QTY</span>
-          <span class="kpi-value emerald">${Number(totalSalesQty).toLocaleString('id-ID')} Pcs</span>
+          <span class="kpi-value emerald">${Number(filteredSalesQty).toLocaleString('id-ID')} Pcs</span>
           <span class="kpi-sub">Top QTY: ${topQtyRack ? `${topQtyRack.id} (${topQtyShare})` : '-'}</span>
         </div>
         <div class="kpi-card">
@@ -1647,6 +1675,16 @@
           </div>
           <span class="kpi-value amber">${zeroSalesWithStockCount} Rak</span>
           <span class="kpi-sub">Stok: ${Number(totalStockQty).toLocaleString('id-ID')} Pcs (${formatRupiah(totalStockValue)})</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Unit Per Transaction (UPT)</span>
+          <span class="kpi-value violet">${formatDecimal(uptValue, 2)} Unit</span>
+          <span class="kpi-sub">QT: ${Number(baseQtyForUpt).toLocaleString('id-ID')} / ${Number(totalTx).toLocaleString('id-ID')} Struk</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Average Transaction Value (ATV)</span>
+          <span class="kpi-value rose">${formatRupiah(Math.round(atvValue))}</span>
+          <span class="kpi-sub">Amt: ${formatRupiah(baseAmtForAtv)} / ${Number(totalTx).toLocaleString('id-ID')} Struk</span>
         </div>
       `;
     }
@@ -2034,7 +2072,7 @@
       });
     }
 
-    function buildWaSummaryText(rackEntries) {
+    function buildWaSummaryText(rackEntries, isFiltered) {
       const storeLabel = document.getElementById('storeSelector')?.options[document.getElementById('storeSelector')?.selectedIndex]?.text || 'STORE';
       const startVal = document.getElementById('salesStartDate')?.value || '';
       const endVal = document.getElementById('salesEndDate')?.value || '';
@@ -2044,6 +2082,12 @@
 
       const totalAmt = rackEntries.reduce((s, r) => s + r.salesAmount, 0);
       const totalQty = rackEntries.reduce((s, r) => s + r.salesQty, 0);
+      const hasServerTx = serverSalesSummary && typeof serverSalesSummary.totalTransactions === 'number';
+      const totalTx = hasServerTx ? Number(serverSalesSummary.totalTransactions || 0) : 0;
+      const baseQtyForUpt = (!isFiltered && hasServerTx) ? Number(serverSalesSummary.totalSalesQty || 0) : totalQty;
+      const baseAmtForAtv = (!isFiltered && hasServerTx) ? Number(serverSalesSummary.totalSalesAmount || 0) : totalAmt;
+      const uptVal = totalTx > 0 ? (baseQtyForUpt / totalTx) : 0;
+      const atvVal = totalTx > 0 ? (baseAmtForAtv / totalTx) : 0;
 
       const topAmt = [...rackEntries].sort((a, b) => b.salesAmount - a.salesAmount).slice(0, 5);
       const topQty = [...rackEntries].sort((a, b) => b.salesQty - a.salesQty).slice(0, 5);
@@ -2053,6 +2097,8 @@
         periodLine,
         `Total Amount: *${formatRupiah(totalAmt)}*`,
         `Total QTY: *${Number(totalQty).toLocaleString('id-ID')} Pcs*`,
+        `Total Receipt: *${Number(totalTx).toLocaleString('id-ID')}*`,
+        `UPT: *${formatDecimal(uptVal, 2)} Unit* | ATV: *${formatRupiah(Math.round(atvVal))}*`,
         '',
         '*Top 5 Rak (Amount):*',
         ...topAmt.map((r, i) => `${i + 1}. ${r.id} — ${formatRupiah(r.salesAmount)} (${Number(r.salesQty).toLocaleString('id-ID')} Pcs)`),
@@ -2086,6 +2132,7 @@
       const keyword = document.getElementById('searchInput').value.trim().toUpperCase();
       const filterStatus = document.getElementById('statusFilter').value;
       const filterCategory = document.getElementById('categoryFilter').value;
+      const isFiltered = keyword !== '' || filterStatus !== 'ALL' || filterCategory !== 'ALL';
       const sortedCategories = [...setupCategories].sort((a, b) => b.prefix.length - a.prefix.length);
 
       const rackEntries = [];
@@ -2099,20 +2146,23 @@
         const matchCategory = filterCategory === 'ALL' || prefix === filterCategory;
 
         if (matchKeyword && matchStatus && matchCategory) {
-          const { salesQty, salesAmount, stockQty, stockValue } = getRackSalesMetrics(item);
+          const { salesQty, salesAmount, stockQty, stockValue, totalTransactions, upt, atv } = getRackSalesMetrics(item);
           rackEntries.push({
             id: item.id,
             salesQty,
             salesAmount,
             stockQty,
             stockValue,
+            totalTransactions,
+            upt,
+            atv,
             rawItem: item
           });
         }
       });
 
-      renderSummaryKpiStrip(rackEntries);
-      lastWaReportText = buildWaSummaryText(rackEntries);
+      renderSummaryKpiStrip(rackEntries, isFiltered);
+      lastWaReportText = buildWaSummaryText(rackEntries, isFiltered);
 
       const qtyLimitRaw = parseInt(document.getElementById('topQtyLimit').value, 10);
       const amountLimitRaw = parseInt(document.getElementById('topAmountLimit').value, 10);
@@ -2148,6 +2198,10 @@
     function renderMatrix(res) {
       if (res.stores) {
         storeList = res.stores;
+      }
+
+      if (res.salesSummary) {
+        serverSalesSummary = res.salesSummary;
       }
 
       if (!storesInitialized && storeList.length > 0) {
@@ -2363,7 +2417,7 @@
       const isSales = effectiveMode === 'SALES';
       const statsEl = document.getElementById('modalStats');
       const headEl = document.getElementById('skuTableHead');
-      const { salesQty, salesAmount } = getRackSalesMetrics(item);
+      const { salesQty, salesAmount, totalTransactions, upt, atv } = getRackSalesMetrics(item);
 
       if (isSales) {
         statsEl.innerHTML = `
@@ -2371,6 +2425,8 @@
           <div>Jumlah SKU: <strong>${item.totalSku}</strong> Item</div>
           <div>Total SALES QTY: <strong>${Number(salesQty).toLocaleString('id-ID')}</strong> Pcs</div>
           <div>Total SALES AMOUNT: <strong>${formatRupiah(salesAmount)}</strong></div>
+          <div>Receipt Rak: <strong>${Number(totalTransactions).toLocaleString('id-ID')}</strong></div>
+          <div>UPT / ATV: <strong>${formatDecimal(upt, 2)} / ${formatRupiah(Math.round(atv))}</strong></div>
         `;
         headEl.innerHTML = `
           <tr>
@@ -2497,7 +2553,8 @@
           categories: setupCategories,
           stores: storeList,
           activeStoreId: currentStoreKey,
-          activeSheetId: currentSheetId
+          activeSheetId: currentSheetId,
+          salesSummary: serverSalesSummary
         });
 
         btn.disabled = false;
