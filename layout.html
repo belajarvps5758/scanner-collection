@@ -245,7 +245,7 @@
     button.btn-secondary { background: #334155; }
     button.btn-secondary:hover { background: #475569; }
     button.btn-active-toggle { background: #0f766e; border: 1px solid #2dd4bf; }
-    button.btn-wa { background: #15803d; color: #f0fdf4; }
+    button.btn-wa { background: #15803d; color: #ffffff; }
     button.btn-wa:hover { background: #166534; }
 
     button.btn-menu {
@@ -286,15 +286,23 @@
       padding: 20px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
-      max-height: 70vh;
+      max-height: 72vh;
       position: relative;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    /* Summary Report Styling */
+    /* Mode Cerah Khusus Halaman SUMMARY Report */
+    .map-wrapper.summary-light-mode {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
     .summary-container {
       display: none;
       flex-direction: column;
       gap: 16px;
+      color: #0f172a;
     }
 
     .summary-top-toolbar {
@@ -303,73 +311,85 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: #0f172a;
-      border: 1px solid #1e293b;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 11px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
     .summary-badge-note {
-      font-size: 11px;
-      color: #94a3b8;
+      font-size: 12px;
+      color: #475569;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
     .summary-badge-note strong {
-      color: #38bdf8;
+      color: #0369a1;
     }
 
-    /* KPI Executive Strip */
+    .summary-badge-note .fa-chart-line {
+      color: #0369a1;
+    }
+
+    /* KPI Executive Strip (Tema Report Cerah) */
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 10px;
     }
 
     .kpi-card {
-      background: #0f172a;
-      border: 1px solid #1f2937;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #0284c7;
       border-radius: 10px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
+
+    .kpi-card:nth-child(2) { border-top-color: #059669; }
+    .kpi-card:nth-child(3) { border-top-color: #0369a1; }
+    .kpi-card:nth-child(4) { border-top-color: #d97706; }
 
     .kpi-label {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      color: #94a3b8;
+      color: #64748b;
     }
 
     .kpi-value {
       font-size: 15px;
       font-weight: 800;
-      color: #f8fafc;
+      color: #0f172a;
     }
 
-    .kpi-value.gold { color: #facc15; }
-    .kpi-value.emerald { color: #34d399; }
-    .kpi-value.cyan { color: #38bdf8; }
-    .kpi-value.amber { color: #fbbf24; }
+    .kpi-value.gold { color: #b45309; }
+    .kpi-value.emerald { color: #047857; }
+    .kpi-value.cyan { color: #0369a1; }
+    .kpi-value.amber { color: #b45309; }
 
     .kpi-sub {
       font-size: 11px;
-      color: #64748b;
+      color: #475569;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .summary-report-card {
-      background: #0f172a;
-      border: 1px solid #1f2937;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
     .summary-report-header {
@@ -380,15 +400,27 @@
       gap: 10px;
       margin-bottom: 12px;
       padding-bottom: 10px;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 1px solid #e2e8f0;
     }
 
     .summary-report-title {
       margin: 0;
       font-size: 14px;
       font-weight: 800;
-      color: #38bdf8;
+      color: #0f172a;
       letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-report-title::before {
+      content: "";
+      width: 4px;
+      height: 15px;
+      border-radius: 3px;
+      background: #0284c7;
+      display: inline-block;
     }
 
     .summary-controls-inline {
@@ -397,7 +429,8 @@
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      color: #cbd5e1;
+      color: #334155;
+      font-weight: 600;
     }
 
     .summary-controls-inline input[type="number"] {
@@ -405,21 +438,35 @@
       padding: 5px 8px;
       font-size: 12px;
       font-weight: 700;
-      color: #facc15;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
     }
 
     .summary-controls-inline select {
       padding: 5px 10px;
       font-size: 12px;
       font-weight: 700;
-      color: #38bdf8;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .summary-controls-inline .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .summary-controls-inline .btn-secondary:hover {
+      background: #cbd5e1;
+      color: #0f172a;
     }
 
     /* Matrix Vertikal Compact: 2 kolom berdampingan di layar lebar, tiap baris menyamping */
     .summary-vertical-matrix {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 10px;
+      gap: 7px 10px;
       width: 80%;
       max-width: 100%;
     }
@@ -429,11 +476,11 @@
       flex-direction: column;
       gap: 5px;
       width: 100%;
-      background: #111827;
-      border: 1px solid #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 7px 10px;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .summary-row-item.clickable {
@@ -441,8 +488,9 @@
     }
 
     .summary-row-item.clickable:hover {
-      border-color: #38bdf8;
-      background: #162033;
+      border-color: #0284c7;
+      background: #eff6ff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);
     }
 
     .summary-row-main {
@@ -458,15 +506,15 @@
       font-weight: 800;
       padding: 2px 5px;
       border-radius: 5px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
+      background: #e0f2fe;
+      color: #0369a1;
       text-align: center;
     }
 
     .summary-row-name {
       font-size: 12px;
       font-weight: 800;
-      color: #f8fafc;
+      color: #0f172a;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -475,7 +523,7 @@
     .summary-row-qty {
       font-size: 11px;
       font-weight: 700;
-      color: #34d399;
+      color: #047857;
       text-align: right;
       white-space: nowrap;
       overflow: hidden;
@@ -484,8 +532,8 @@
 
     .summary-row-amount {
       font-size: 11px;
-      font-weight: 700;
-      color: #facc15;
+      font-weight: 800;
+      color: #92400e;
       text-align: right;
       white-space: nowrap;
       overflow: hidden;
@@ -493,9 +541,9 @@
     }
 
     .btn-locate-rack {
-      background: rgba(56, 189, 248, 0.14);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
       padding: 3px 7px;
       border-radius: 5px;
       font-size: 10px;
@@ -506,7 +554,7 @@
     .btn-locate-rack:hover {
       background: #0284c7;
       color: #ffffff;
-      border-color: #38bdf8;
+      border-color: #0284c7;
     }
 
     .summary-share-row {
@@ -517,26 +565,26 @@
 
     .summary-progress-track {
       flex: 1;
-      height: 4px;
-      background: #1e293b;
+      height: 5px;
+      background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
     }
 
     .summary-progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      background: linear-gradient(90deg, #0284c7, #0ea5e9);
       border-radius: 999px;
     }
 
     .summary-progress-fill.qty-fill {
-      background: linear-gradient(90deg, #059669, #34d399);
+      background: linear-gradient(90deg, #059669, #10b981);
     }
 
     .summary-share-text {
       font-size: 10px;
       font-weight: 700;
-      color: #94a3b8;
+      color: #475569;
       min-width: 42px;
       text-align: right;
     }
@@ -554,6 +602,54 @@
       padding: 18px;
       font-size: 12px;
       color: #64748b;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+
+    /* Modal Rincian Sub-Rak Tema Cerah */
+    .modal-card.light-report-modal {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .modal-card.light-report-modal h3 {
+      color: #0369a1;
+    }
+
+    .modal-card.light-report-modal .modal-stats {
+      background: #f8fafc;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .modal-card.light-report-modal .sku-table-container {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    .modal-card.light-report-modal .sku-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-bottom-color: #cbd5e1;
+    }
+
+    .modal-card.light-report-modal .sku-table td {
+      color: #0f172a;
+      border-bottom-color: #e2e8f0;
+    }
+
+    .modal-card.light-report-modal .sku-table tr:hover td {
+      background-color: #eff6ff;
+    }
+
+    .modal-card.light-report-modal .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .modal-card.light-report-modal .btn-secondary:hover {
+      background: #cbd5e1;
     }
 
     .store-matrix {
@@ -685,7 +781,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(4px);
       z-index: 100;
       align-items: center;
@@ -893,17 +989,17 @@
     </div>
   </div>
 
-  <div class="map-wrapper">
+  <div id="mapWrapper" class="map-wrapper">
     <div id="loader" class="loader">Menyusun matriks rak toko...</div>
     <div id="floorMap" class="store-matrix"></div>
 
-    <!-- Konten Laporan SUMMARY -->
+    <!-- Konten Laporan SUMMARY (Tema Cerah Profesional Report) -->
     <div id="summaryContainer" class="summary-container">
       <!-- Toolbar Aksi SUMMARY -->
       <div class="summary-top-toolbar">
         <div class="summary-badge-note">
-          <i class="fa-solid fa-chart-line text-cyan-400"></i>
-          <span>Executive Summary mengikuti filter aktif &amp; klik <strong>📍 Denah</strong> untuk menyorot rak.</span>
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Executive Report mengikuti filter aktif &amp; klik <strong>📍 Denah</strong> untuk menyorot rak.</span>
         </div>
         <button type="button" class="btn-wa" onclick="copyWaSummaryReport()">
           <i class="fa-brands fa-whatsapp"></i> Copy WA Report
@@ -1035,7 +1131,7 @@
 
   <!-- Modal Rincian Sub-Rak (Bagian 3 Gondola / Wall) -->
   <div id="subRackModal" class="modal-backdrop">
-    <div class="modal-card">
+    <div class="modal-card light-report-modal">
       <h3 id="subRackModalTitle">Rincian Sub-Rak</h3>
       <div id="subRackModalStats" class="modal-stats"></div>
 
@@ -1106,12 +1202,14 @@
         if (btn) btn.classList.toggle('active', m === mode);
       });
 
+      const mapWrapper = document.getElementById('mapWrapper');
       const floorMap = document.getElementById('floorMap');
       const summaryContainer = document.getElementById('summaryContainer');
       const legendSection = document.getElementById('legendSection');
       const loader = document.getElementById('loader');
 
       if (mode === 'SUMMARY') {
+        if (mapWrapper) mapWrapper.classList.add('summary-light-mode');
         floorMap.style.display = 'none';
         loader.style.display = 'none';
         summaryContainer.style.display = 'flex';
@@ -1119,6 +1217,7 @@
         renderSummaryReports();
         document.getElementById('filterInfo').textContent = 'Mode: SUMMARY (Executive Sales Report & Gondola/Wall)';
       } else {
+        if (mapWrapper) mapWrapper.classList.remove('summary-light-mode');
         summaryContainer.style.display = 'none';
         if (legendSection) legendSection.style.display = 'flex';
         floorMap.style.display = 'grid';
@@ -1505,14 +1604,9 @@
 
         const shareVal = totalGroupAmount > 0 ? Math.min(100, (grp.salesAmount / totalGroupAmount) * 100) : 0;
         const subBadge = grp.rackCount > 1
-          ? ` <span style="font-size:10px; color:#94a3b8; font-weight:600;">(${grp.rackCount} rak)</span>`
+          ? ` <span style="font-size:10px; color:#64748b; font-weight:700;">(${grp.rackCount} rak)</span>`
           : '';
 
-        const locateBtnHtml = grp.rackCount === 1
-          ? `<button type="button" class="btn-locate-rack" title="Lihat ${grp.subRacks[0].id} di Denah" onclick="event.stopPropagation(); locateRackOnFloorMap('${grp.subRacks[0].id}')">📍 Denah</button>`
-          : `<button type="button" class="btn-locate-rack" title="Lihat Rincian ${grp.rackCount} Sub-Rak" onclick="event.stopPropagation(); openSubRackModal('${grp.key}', '${modeLabel.replace(/'/g, "\\'")}', ${JSON.stringify(grp.subRacks.map(s => ({ id: s.id, salesQty: s.salesQty, salesAmount: s.salesAmount }))).replace(/"/g, '&quot;')}, ${grp.salesQty}, ${grp.salesAmount})">🔍 Detail</button>`;
-
-        // Re-bind subRacks cleanly with rawItem reference via closure
         rowEl.innerHTML = `
           <div class="summary-row-main">
             <span class="summary-row-rank">#${idx + 1}</span>
